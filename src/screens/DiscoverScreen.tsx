@@ -61,7 +61,7 @@ function distanceBetweenKm(from: Coordinates, to: Coordinates): number {
 function isWithinAgeBand(age: number, band: DiscoveryFilters["ageBand"]): boolean {
   if (band === "all") return age >= 20 && age <= 45;
   const [minimum, maximum] = band.split("-").map(Number);
-  return age >= minimum && age <= maximum;
+  return age >= minimum && (maximum === 45 ? age <= maximum : age < maximum);
 }
 
 export function DiscoverScreen({
