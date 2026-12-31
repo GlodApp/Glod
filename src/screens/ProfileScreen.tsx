@@ -8,8 +8,8 @@ import {
   Text,
   View,
 } from "react-native";
-import { colors, radius, spacing, typography } from "../theme/tokens";
-import { UserProfile } from "../types";
+import { colors, radius, typography } from "../theme/tokens";
+import type { UserProfile } from "../types";
 import { ProfileFormScreen } from "./ProfileFormScreen";
 
 type Props = {
