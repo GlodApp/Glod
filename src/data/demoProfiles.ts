@@ -6,6 +6,7 @@ import type { DemoProfile } from "../types";
 export const demoProfiles: DemoProfile[] = [
   {
     id: "nora-demo",
+    relationshipIntent: "longTerm",
     name: "Nora",
     age: 27,
     gender: "woman",
@@ -20,6 +21,7 @@ export const demoProfiles: DemoProfile[] = [
   },
   {
     id: "elias-demo",
+    relationshipIntent: "open",
     name: "Elias",
     age: 30,
     gender: "man",
@@ -34,6 +36,7 @@ export const demoProfiles: DemoProfile[] = [
   },
   {
     id: "maja-demo",
+    relationshipIntent: "longTerm",
     name: "Maja",
     age: 25,
     gender: "woman",
@@ -48,6 +51,7 @@ export const demoProfiles: DemoProfile[] = [
   },
   {
     id: "sander-demo",
+    relationshipIntent: "longTerm",
     name: "Sander",
     age: 32,
     gender: "man",
@@ -62,6 +66,7 @@ export const demoProfiles: DemoProfile[] = [
   },
   {
     id: "amalie-demo",
+    relationshipIntent: "open",
     name: "Amalie",
     age: 29,
     gender: "woman",
