@@ -4,129 +4,76 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.17.0 — Smarter discovery and daily pick**
+**0.18.0 — Backend-ready data layer**
 
-The floating navigation now uses Apple's native Liquid Glass material on iOS 26 and newer through Expo GlassEffect. Earlier iOS versions retain a high-contrast GLØD-styled fallback. The selected tab keeps its warm terracotta accent.
+GLØD now routes app-state persistence through a repository interface. The current adapter still uses AsyncStorage, but the state-management hook no longer imports the storage implementation directly. This creates a clear seam for a future remote implementation without coupling screens to a backend vendor.
 
-> Important: this is a local prototype. It has no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Your profile and test interactions are stored locally on the device using AsyncStorage.
+> Important: this is still a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
 ## Features in this build
 
-- Native iOS Liquid Glass floating tab bar on supported iOS 26+ devices.
-- GLØD-coloured fallback navigation on earlier iOS versions.
-- Interactive glass material with a clear selected-tab state and accessible tab labels.
-- Create and edit a richer local profile with name, date of birth, gender identity, discovery preferences, city, bio, interests, relationship intention and lifestyle details (smoking, alcohol, exercise and children). Age is calculated automatically from the date of birth.
-- Select a profile image from the device photo library and edit the profile later.
-- Browse fictional demo profiles filtered by gender preference.
-- Swipe right to like and left to pass, with animated feedback and matching action buttons.
-- Filter discovery by continuous minimum/maximum age sliders (18–99) and a 0–250 km maximum-distance slider, plus shared-interest filters.
-- Request foreground location only when choosing to enable distance filtering. The location is used in memory for the current app session and is not saved to the local profile.
-- Show approximate distances from the device to fictional profiles whose coordinates represent city centres, not exact people or addresses.
-- Open Matcher as a visual gallery. Tap a match to see a profile detail sheet, interests and prompt answer before choosing to start a conversation.
-- Use Chat as a separate searchable inbox, sorted by latest message activity.
-- Open a conversation in a keyboard-focused view with the bottom tab bar hidden and the composer kept above the iOS keyboard.
-- Store local demo matches and chat messages on the device.
-- Reset demo matches or delete the local test profile.
+- Native iOS Liquid Glass floating tab bar on supported iOS 26+ devices, with a GLØD-styled fallback on earlier versions.
+- Create and edit a local profile with name, date of birth, gender identity, discovery preferences, city, bio, interests, relationship intention and lifestyle details.
+- Select a profile image from the device photo library.
+- Browse fictional demo profiles, use age/distance/shared-interest filters, and see a daily pick.
+- Swipe to like or pass; inspect matches and shared interests.
+- Search the local chat inbox, send local demo messages and react to messages.
+- Pause discovery and locally block or report demo profiles.
+- Persist local profile, matches and chat state using the local repository adapter.
 
 ## Technology
 
-- Expo SDK 58
-- React Native 0.88
-- React 19.3
-- TypeScript 6
-- Expo GlassEffect for native iOS Liquid Glass
-- AsyncStorage for local prototype data
-- Expo ImagePicker for choosing a profile photo
-- Expo Location for optional foreground position access
-- Expo Dev Client for a dedicated native development app
-- React Native Vector Icons — Ionicons for navigation and action icons
+- Expo SDK 58, React Native 0.88, React 19.3 and TypeScript 6.
+- Expo GlassEffect, Expo ImagePicker and Expo Location.
+- AsyncStorage through GlodRepository and localGlodRepository.
+- Expo Dev Client for a dedicated native development app.
+
+## Repository architecture
+
+- src/services/repositories/GlodRepository.ts defines the persistence boundary.
+- src/services/repositories/LocalGlodRepository.ts adapts the current AsyncStorage implementation.
+- src/storage/appStorage.ts remains responsible for the local storage format.
+- src/hooks/useGlodStore.ts consumes the repository adapter instead of importing AsyncStorage operations directly.
+
+See src/services/backend/README.md for backend requirements and outstanding configuration. No backend provider has been selected or connected in this milestone.
 
 ## Requirements
 
-- macOS
-- Node.js 22.13 or newer (22 LTS recommended)
-- Xcode 26.4 or newer for SDK 58 iOS native builds
-- An iPhone and USB cable for a physical-device build, or the iOS Simulator
+- macOS, Node.js 22.13 or newer, Xcode 26.4 or newer.
+- An iPhone and USB cable, or the iOS Simulator.
 
 ## Run as a native iOS development app
 
-1. Install Node.js 22 LTS and Xcode on your Mac.
-2. Clone this repository and check out the test branch:
-
-   ```sh
-   git clone https://github.com/GlodApp/Glod.git
-   cd Glod
-   git checkout feature/design-foundation-0.2.0
-   ```
-
-3. Install dependencies:
-
-   ```sh
-   npm install
-   ```
-
-4. Check package compatibility and TypeScript:
-
-   ```sh
-   npx expo install --check
-   npm run typecheck
-   npx expo-doctor
-   ```
-
-5. Generate/update the iOS project with `npx expo prebuild --platform ios`.
-6. Install pods with `cd ios && pod install && cd ..`.
-7. Open `ios/*.xcworkspace` in Xcode, configure Signing & Capabilities, and select your iPhone.
-8. Start Metro with `npx expo start --dev-client` and press Run (`⌘ + R`) in Xcode. Keep Metro running while testing.
-
-## Build and run the native iOS app with Xcode
-
-The app is intended to run as a native development build on an iPhone. Expo Go is not required.
-
 ```sh
 npm install
+npx expo install --check
+npm run typecheck
+npx expo-doctor
 npx expo prebuild --platform ios
+cd ios && pod install && cd ..
 npx expo run:ios --device
 ```
 
-Connect and unlock the iPhone, accept the Trust prompt, and select your Apple development team in Xcode when signing is requested. The first native build takes longer because CocoaPods/Swift packages and the iOS project must be prepared.
-
-To open the generated workspace manually:
-
-```sh
-open ios/*.xcworkspace
-```
-
-The `ios/` folder is generated by Expo prebuild. Regenerate it after native dependency or config-plugin changes.
-
-## Manual test checklist
-
-1. Create a profile and complete onboarding.
-2. Switch between Oppdag, Matcher, Chat and Profil; confirm the active tab is clear and all tabs remain easy to tap.
-3. On iOS 26 or newer, confirm the floating tab bar uses native Liquid Glass and remains legible over different screen content.
-4. On earlier iOS versions, confirm the solid GLØD fallback remains legible.
-5. Confirm the glass navigation is hidden while a conversation is open.
-6. Test discovery filters, optional location, swipe actions, match details and local chat.
-7. Close and reopen the app. Confirm profile, match and message are still present.
+The app is intended to run as a native development build. Expo Go is not required. Open ios/*.xcworkspace if you need to configure signing in Xcode.
 
 ## Known prototype limitations
 
-- Demo profile photos are loaded from Unsplash and therefore require an internet connection.
-- All discovery and match profiles are fictional; demo profiles always return a like to make the local flow testable.
-- City-centre coordinates are approximate and are not the real or live location of any person. The distance result is therefore indicative only.
-- Location is requested only when the user opts in to distance filtering. The prototype reads a foreground position for the current app session; it does not track in the background or store coordinates in the profile.
-- Chat messages are saved locally; no message is sent to another person.
-- Profile images are kept as local device URIs and are not uploaded.
+- Demo profile photos are loaded from Unsplash and require an internet connection.
+- All discovery and match profiles are fictional.
+- City-centre coordinates are approximate and are not the live location of any person.
+- Chat messages are stored locally; no message is sent to another person.
+- Profile images are local device URIs and are not uploaded.
 - AsyncStorage is not encrypted. Do not use real sensitive information in this prototype.
-- No registration, Apple sign-in, backend, remote matching, push notifications, moderation, blocking, account service or production privacy controls exist yet.
+- No registration, Apple sign-in, backend, remote matching, push notifications, production moderation, server-side blocking, or production privacy controls exist.
 
 ## Security and privacy
 
-Do not commit API keys, production credentials or real user data. Before production use, replace local storage and demo data with a backend, enforce server-side authorization, and perform a dedicated privacy and security review.
+Do not commit API keys, production credentials or real user data. A production backend must enforce server-side authorization, secure photo access, block/report rules, retention and deletion policies, and receive a dedicated privacy and security review. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.17.0
+## GLØD 0.18.0
 
-- Discovery gently prioritizes profiles with more interests in common.
-- When distance filtering is enabled, proximity remains the primary ordering and shared interests help break near-distance ties.
-- Profile cards show shared interests as a conversation cue without inventing a compatibility percentage.
-- Added a rotating daily profile pick based on shared interests.
-- Version bumped to 0.17.0; iOS build number 17.
+- Added a typed repository interface for app-state persistence.
+- Added a local AsyncStorage adapter and routed the app store hook through it.
+- Documented the future backend boundary, security requirements and provider configuration dependencies.
+- Kept all current local prototype behavior intact; no remote service is configured or claimed.
+- Version bumped to 0.18.0; iOS build number 18.
