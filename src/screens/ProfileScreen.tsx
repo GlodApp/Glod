@@ -77,7 +77,14 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.headingRow}>
-        <Text style={styles.title}>Profil</Text>
+        <View>
+          <Text style={styles.eyebrow}>DITT GLØD-UNIVERS</Text>
+          <Text style={styles.title}>Profil</Text>
+        </View>
+        <View style={styles.editHint}>
+          <Ionicons name="sparkles" size={13} color={colors.terracotta} />
+          <Text style={styles.editHintText}>Din side</Text>
+        </View>
       </View>
 
       <View style={styles.profileCard}>
@@ -180,7 +187,10 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
 
 const styles = StyleSheet.create({
   content: { paddingTop: 20, paddingBottom: 28 },
-  headingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  headingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 18 },
+  eyebrow: { color: colors.terracotta, fontSize: 8, fontWeight: "900", letterSpacing: 1.7, marginBottom: 4 },
+  editHint: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 5 },
+  editHintText: { color: colors.muted, fontSize: 9, fontWeight: "700" },
   title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.6 },
   profileCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, padding: 17 },
   profileHero: { flexDirection: "row", alignItems: "center", gap: 15 },
