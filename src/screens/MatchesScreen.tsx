@@ -1,80 +1,263 @@
-import React from "react";
+import React, { useState } from "react";
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, radius, typography } from "../theme/tokens";
-import { ProfileAvatar } from "../components/ProfileAvatar";
 import type { LocalMatch } from "../types";
+import { ProfileAvatar } from "../components/ProfileAvatar";
 
-type Props = { matches: LocalMatch[]; onOpenChat: (matchId: string) => void };
+type Props = {
+  matches: LocalMatch[];
+  onOpenChat: (matchId: string) => void;
+};
 
 export function MatchesScreen({ matches, onOpenChat }: Props) {
-  return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <View style={styles.headingRow}>
-        <Text style={styles.title}>Matcher</Text>
-        <View style={styles.countBadge}>
-          <Ionicons name="heart" size={13} color={colors.terracotta} />
-          <Text style={styles.count}>{matches.length}</Text>
-        </View>
-      </View>
+  const [selected, setSelected] = useState<LocalMatch | null>(null);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
 
-      {matches.length === 0 ? (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="heart" size={31} color={colors.terracotta} />
+  const closeDetails = () => setSelected(null);
+  const startConversation = () => {
+    if (!selected) return;
+    const matchId = selected.id;
+    setSelected(null);
+    onOpenChat(matchId);
+  };
+
+  return (
+    <>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.headingRow}>
+          <View>
+            <Text style={styles.eyebrow}>GJENSIDIG INTERESSE</Text>
+            <Text style={styles.title}>Matcher</Text>
           </View>
-          <Text style={styles.emptyTitle}>Ingen matcher ennå</Text>
-          <Text style={styles.emptyBody}>Når du liker en profil, finner du matchen her.</Text>
+          <View style={styles.countBadge}>
+            <Ionicons name="heart" size={13} color={colors.terracotta} />
+            <Text style={styles.count}>{matches.length}</Text>
+          </View>
         </View>
-      ) : (
-        <View style={styles.list}>
-          {matches.map((match) => (
-            <Pressable
-              key={match.id}
-              onPress={() => onOpenChat(match.id)}
-              style={({ pressed }) => [styles.matchRow, pressed && styles.pressed]}
-              accessibilityRole="button"
-            >
-              <View style={styles.avatarWrap}>
-                <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={64} />
-                <View style={styles.matchDot}><Ionicons name="heart" size={8} color={colors.ink} /></View>
+
+        {matches.length === 0 ? (
+          <View style={styles.empty}>
+            <View style={styles.emptyIcon}>
+              <Ionicons name="heart" size={31} color={colors.terracotta} />
+            </View>
+            <Text style={styles.emptyTitle}>Historien starter med et hei.</Text>
+            <Text style={styles.emptyBody}>Når du liker en profil i Oppdag, havner gjensidige matcher her. Trykk på et kort for å bli litt bedre kjent før du åpner samtalen.</Text>
+          </View>
+        ) : (
+          <>
+            <View style={styles.introCard}>
+              <View style={styles.introIcon}>
+                <Ionicons name="sparkles" size={17} color={colors.lilac} />
               </View>
-              <View style={styles.matchText}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.name}>{match.profile.name}, {match.profile.age}</Text>
-                  <Text style={styles.time}>DEMO</Text>
+              <View style={styles.introCopy}>
+                <Text style={styles.introTitle}>Ditt lille galleri</Text>
+                <Text style={styles.introBody}>Se hvem du har fått kontakt med. Åpne et kort for å lese mer.</Text>
+              </View>
+              <View style={styles.introCount}>
+                <Text style={styles.introCountNumber}>{matches.length}</Text>
+                <Text style={styles.introCountLabel}>GNISTER</Text>
+              </View>
+            </View>
+
+            <View style={styles.grid}>
+              {matches.map((match) => {
+                const hasFailed = failedImages.includes(match.id);
+                return (
+                  <Pressable
+                    key={match.id}
+                    onPress={() => setSelected(match)}
+                    style={({ pressed }) => [styles.matchCard, pressed && styles.pressed]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Se matchen med ${match.profile.name}`}
+                  >
+                    <View style={styles.photoWrap}>
+                      {hasFailed ? (
+                        <View style={styles.photoFallback}>
+                          <Text style={styles.fallbackInitial}>{match.profile.name.slice(0, 1)}</Text>
+                        </View>
+                      ) : (
+                        <Image
+                          source={{ uri: match.profile.imageUrl }}
+                          style={styles.photo}
+                          resizeMode="cover"
+                          onError={() => setFailedImages((current) =>
+                            current.includes(match.id) ? current : [...current, match.id],
+                          )}
+                        />
+                      )}
+                      <View style={styles.photoShade} />
+                      <View style={styles.matchPill}>
+                        <Ionicons name="heart" size={8} color={colors.ink} />
+                        <Text style={styles.matchPillText}>MATCH</Text>
+                      </View>
+                      <View style={styles.cardTitleBlock}>
+                        <Text style={styles.name}>{match.profile.name}, {match.profile.age}</Text>
+                        <View style={styles.cityRow}>
+                          <Ionicons name="location-outline" size={11} color={colors.cream} />
+                          <Text style={styles.city}>{match.profile.city}</Text>
+                        </View>
+                      </View>
+                    </View>
+                    <View style={styles.cardFooter}>
+                      <View style={styles.interestRow}>
+                        {match.profile.interests.slice(0, 2).map((interest) => (
+                          <Text key={interest} style={styles.interest}>{interest}</Text>
+                        ))}
+                      </View>
+                      <Ionicons name="arrow-up-right" size={16} color={colors.lilac} />
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.demoNote}>Fiktive testmatcher · Ingen andre brukere er tilkoblet</Text>
+          </>
+        )}
+      </ScrollView>
+
+      <Modal
+        visible={selected !== null}
+        transparent
+        animationType="fade"
+        presentationStyle="overFullScreen"
+        onRequestClose={closeDetails}
+      >
+        {selected ? (
+          <View style={styles.modalBackdrop}>
+            <Pressable style={styles.modalDismiss} onPress={closeDetails} accessibilityLabel="Lukk profil" />
+            <View style={styles.detailSheet}>
+              <View style={styles.detailHandle} />
+              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.detailContent}>
+                <View style={styles.detailHero}>
+                  <Image source={{ uri: selected.profile.imageUrl }} style={styles.detailPhoto} resizeMode="cover" />
+                  <View style={styles.detailShade} />
+                  <Pressable onPress={closeDetails} style={styles.detailClose} accessibilityRole="button" accessibilityLabel="Lukk">
+                    <Ionicons name="close" size={21} color={colors.cream} />
+                  </Pressable>
+                  <View style={styles.detailHeroText}>
+                    <Text style={styles.detailName}>{selected.profile.name}, {selected.profile.age}</Text>
+                    <View style={styles.cityRow}>
+                      <Ionicons name="location-outline" size={13} color={colors.cream} />
+                      <Text style={styles.city}>{selected.profile.city}</Text>
+                    </View>
+                  </View>
                 </View>
-                <Text style={styles.preview} numberOfLines={1}>
-                  {match.messages[match.messages.length - 1]?.text ?? "Dere har matchet"}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-    </ScrollView>
+
+                <View style={styles.detailBody}>
+                  <View style={styles.detailMatchBadge}>
+                    <Ionicons name="heart" size={12} color={colors.terracotta} />
+                    <Text style={styles.detailMatchText}>Dere har matchet</Text>
+                  </View>
+                  <Text style={styles.detailSection}>LITT OM {selected.profile.name.toLocaleUpperCase("nb-NO")}</Text>
+                  <Text style={styles.detailBio}>{selected.profile.bio}</Text>
+
+                  <Text style={[styles.detailSection, styles.detailSectionSpace]}>INTERESSER</Text>
+                  <View style={styles.detailInterests}>
+                    {selected.profile.interests.map((interest) => (
+                      <View key={interest} style={styles.detailInterest}>
+                        <Text style={styles.detailInterestText}>{interest}</Text>
+                      </View>
+                    ))}
+                  </View>
+
+                  <View style={styles.promptCard}>
+                    <View style={styles.promptIcon}>
+                      <Ionicons name="chatbubble-ellipses" size={15} color={colors.terracotta} />
+                    </View>
+                    <View style={styles.promptCopy}>
+                      <Text style={styles.promptQuestion}>{selected.profile.prompt}</Text>
+                      <Text style={styles.promptAnswer}>{selected.profile.promptAnswer}</Text>
+                    </View>
+                  </View>
+
+                  <Pressable onPress={startConversation} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} accessibilityRole="button">
+                    <Ionicons name="chatbubble-ellipses" size={17} color={colors.ink} />
+                    <Text style={styles.primaryButtonText}>Start samtale</Text>
+                    <Ionicons name="arrow-forward" size={17} color={colors.ink} />
+                  </Pressable>
+                  <Text style={styles.detailDemoNote}>Testprofil · Lokal samtale</Text>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        ) : null}
+      </Modal>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 22, paddingBottom: 30, flexGrow: 1 },
-  headingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 19 },
+  content: { paddingTop: 20, paddingBottom: 30, flexGrow: 1 },
+  headingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 17 },
+  eyebrow: { color: colors.terracotta, fontSize: 8, fontWeight: "900", letterSpacing: 1.6, marginBottom: 4 },
   title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.6 },
   countBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 8 },
   count: { color: colors.cream, fontSize: 11, fontWeight: "800" },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 34, paddingBottom: 60 },
+  empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, paddingBottom: 55 },
   emptyIcon: { width: 82, height: 82, borderRadius: 28, backgroundColor: colors.terracottaSoft, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", transform: [{ rotate: "-7deg" }] },
-  emptyTitle: { color: colors.cream, fontSize: 21, fontWeight: "800", marginTop: 22, letterSpacing: -0.5 },
-  emptyBody: { color: colors.muted, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 7 },
-  list: { gap: 10 },
-  matchRow: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 21, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 13 },
-  avatarWrap: { position: "relative" },
-  matchDot: { position: "absolute", right: -1, bottom: -1, width: 15, height: 15, borderRadius: 8, backgroundColor: colors.terracotta, borderWidth: 2, borderColor: colors.surface, alignItems: "center", justifyContent: "center" },
-  matchText: { flex: 1, minWidth: 0 },
-  nameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  name: { color: colors.cream, fontSize: 14, fontWeight: "800" },
-  time: { color: colors.subtle, fontSize: 8, fontWeight: "800", letterSpacing: 1 },
-  preview: { color: colors.muted, fontSize: 11, marginTop: 6 },
-  pressed: { opacity: 0.76, transform: [{ scale: 0.99 }] },
+  emptyTitle: { color: colors.cream, fontSize: 20, fontWeight: "800", marginTop: 22, letterSpacing: -0.5, textAlign: "center" },
+  emptyBody: { color: colors.muted, fontSize: 12, lineHeight: 20, textAlign: "center", marginTop: 8 },
+  introCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 19, padding: 12, marginBottom: 14 },
+  introIcon: { width: 35, height: 35, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceRaised },
+  introCopy: { flex: 1 },
+  introTitle: { color: colors.cream, fontSize: 11, fontWeight: "800" },
+  introBody: { color: colors.muted, fontSize: 9, lineHeight: 14, marginTop: 3 },
+  introCount: { alignItems: "center", paddingHorizontal: 9, borderLeftWidth: 1, borderLeftColor: colors.line },
+  introCountNumber: { color: colors.lilac, fontSize: 19, fontWeight: "900" },
+  introCountLabel: { color: colors.subtle, fontSize: 6, fontWeight: "900", letterSpacing: 0.8, marginTop: 1 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  matchCard: { width: "48.3%", borderRadius: 20, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  photoWrap: { height: 205, position: "relative", justifyContent: "flex-end", backgroundColor: colors.surfaceRaised },
+  photo: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  photoFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  fallbackInitial: { color: colors.terracotta, fontSize: 60, fontWeight: "900" },
+  photoShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(9,7,10,0.28)" },
+  matchPill: { position: "absolute", top: 10, left: 10, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: colors.terracotta },
+  matchPillText: { color: colors.ink, fontSize: 7, fontWeight: "900", letterSpacing: 0.8 },
+  cardTitleBlock: { padding: 11 },
+  name: { color: colors.cream, fontSize: 14, lineHeight: 18, fontWeight: "900" },
+  cityRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  city: { color: colors.cream, fontSize: 9, opacity: 0.88 },
+  cardFooter: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 3, paddingHorizontal: 9 },
+  interestRow: { flexDirection: "row", flexWrap: "wrap", gap: 4, flex: 1 },
+  interest: { color: colors.muted, fontSize: 8, backgroundColor: colors.surfaceRaised, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 8, overflow: "hidden" },
+  demoNote: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 18 },
+  pressed: { opacity: 0.78, transform: [{ scale: 0.985 }] },
+  modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(4,3,5,0.76)" },
+  modalDismiss: { flex: 1 },
+  detailSheet: { maxHeight: "90%", backgroundColor: colors.background, borderTopLeftRadius: 29, borderTopRightRadius: 29, overflow: "hidden", borderWidth: 1, borderColor: colors.line },
+  detailHandle: { width: 37, height: 4, borderRadius: 3, backgroundColor: colors.subtle, opacity: 0.65, alignSelf: "center", marginTop: 10, marginBottom: 8 },
+  detailContent: { paddingBottom: 24 },
+  detailHero: { height: 250, marginHorizontal: 13, borderRadius: 21, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.surfaceRaised },
+  detailPhoto: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  detailShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(10,7,11,0.35)" },
+  detailClose: { position: "absolute", top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(16,14,18,0.78)", alignItems: "center", justifyContent: "center" },
+  detailHeroText: { paddingHorizontal: 17, paddingBottom: 17 },
+  detailName: { color: colors.cream, fontSize: 27, fontWeight: "900", letterSpacing: -0.7 },
+  detailBody: { paddingHorizontal: 20, paddingTop: 16 },
+  detailMatchBadge: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, backgroundColor: colors.terracottaSoft, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 17 },
+  detailMatchText: { color: colors.cream, fontSize: 9, fontWeight: "800" },
+  detailSection: { color: colors.subtle, fontSize: 8, letterSpacing: 1.25, fontWeight: "900", marginBottom: 8 },
+  detailBio: { color: colors.cream, fontSize: 12, lineHeight: 20 },
+  detailSectionSpace: { marginTop: 20 },
+  detailInterests: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  detailInterest: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.surfaceRaised },
+  detailInterestText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
+  promptCard: { flexDirection: "row", gap: 10, borderRadius: 17, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 12, marginTop: 20 },
+  promptIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.terracottaSoft, alignItems: "center", justifyContent: "center" },
+  promptCopy: { flex: 1 },
+  promptQuestion: { color: colors.terracotta, fontSize: 9, fontWeight: "800" },
+  promptAnswer: { color: colors.cream, fontSize: 11, lineHeight: 17, marginTop: 4 },
+  primaryButton: { minHeight: 53, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 19 },
+  primaryButtonText: { color: colors.ink, fontSize: 12, fontWeight: "900" },
+  detailDemoNote: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 10 },
 });
