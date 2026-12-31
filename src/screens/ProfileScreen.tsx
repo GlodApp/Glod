@@ -16,6 +16,8 @@ import { ProfileFormScreen } from "./ProfileFormScreen";
 type Props = {
   profile: UserProfile;
   matchCount: number;
+  discoveryPaused: boolean;
+  onToggleDiscoveryPaused: () => void;
   onSave: (profile: UserProfile) => void;
   onResetDemo: () => void;
   onResetEverything: () => void;
@@ -33,7 +35,7 @@ const preferenceLabels: Record<LookingFor, string> = {
   men: "Menn",
 };
 
-export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onResetEverything }: Props) {
+export function ProfileScreen({ profile, matchCount, discoveryPaused, onToggleDiscoveryPaused, onSave, onResetDemo, onResetEverything }: Props) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
@@ -186,6 +188,17 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
         </View>
       </View>
 
+      <View style={styles.privacyCard}>
+        <View style={styles.privacyIcon}><Ionicons name={discoveryPaused ? "eye-off-outline" : "eye-outline"} size={18} color={colors.lilac} /></View>
+        <View style={styles.privacyCopy}>
+          <Text style={styles.privacyTitle}>Sett profilen på pause</Text>
+          <Text style={styles.privacyBody}>{discoveryPaused ? "Du er skjult fra Oppdag i denne testappen." : "Skjul profilen fra Oppdag uten å slette den."}</Text>
+        </View>
+        <Pressable onPress={onToggleDiscoveryPaused} style={[styles.pauseToggle, discoveryPaused && styles.pauseToggleActive]} accessibilityRole="switch" accessibilityState={{ checked: discoveryPaused }} accessibilityLabel="Sett profilen på pause">
+          <View style={[styles.pauseKnob, discoveryPaused && styles.pauseKnobActive]} />
+        </Pressable>
+      </View>
+
       <Pressable onPress={() => setEditing(true)} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} accessibilityRole="button">
         <Ionicons name="create-outline" size={18} color={colors.ink} />
         <Text style={styles.primaryText}>Rediger profilen</Text>
@@ -246,6 +259,15 @@ const styles = StyleSheet.create({
   statValue: { color: colors.cream, fontSize: 13, fontWeight: "800" },
   statLabel: { color: colors.subtle, fontSize: 7, fontWeight: "900", letterSpacing: 1 },
   statDivider: { width: 1, height: 42, backgroundColor: colors.line },
+  privacyCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 13, marginTop: 12 },
+  privacyIcon: { width: 35, height: 35, borderRadius: 12, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
+  privacyCopy: { flex: 1 },
+  privacyTitle: { color: colors.cream, fontSize: 11, fontWeight: "800" },
+  privacyBody: { color: colors.muted, fontSize: 9, lineHeight: 14, marginTop: 3 },
+  pauseToggle: { width: 43, height: 25, borderRadius: 14, backgroundColor: colors.line, padding: 3, justifyContent: "center" },
+  pauseToggleActive: { backgroundColor: colors.lilac },
+  pauseKnob: { width: 19, height: 19, borderRadius: 10, backgroundColor: colors.cream },
+  pauseKnobActive: { alignSelf: "flex-end" },
   primaryButton: { minHeight: 54, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 13 },
   primaryText: { color: colors.ink, fontSize: 13, fontWeight: "900" },
   utilityCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingHorizontal: 13, marginTop: 11 },
