@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StatusBar, StyleSheet, View } from "react-native";
+import { StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TabBar, Tab } from "./src/components/TabBar";
 import { DiscoverScreen } from "./src/screens/DiscoverScreen";
@@ -18,12 +18,10 @@ export default function App() {
             <View style={styles.brandDot} />
             <View>
               <View style={styles.wordmarkWrap}>
-                <View style={styles.wordmarkText}>
-                  <BrandWordmark />
-                </View>
+                <Text style={styles.wordmark}>glød</Text>
               </View>
               <View style={styles.taglineWrap}>
-                <Tagline />
+                <Text style={styles.tagline}>EKTE KJEMI. EKTE MENNESKER.</Text>
               </View>
             </View>
           </View>
@@ -44,16 +42,6 @@ export default function App() {
   );
 }
 
-function BrandWordmark() {
-  const { Text } = require("react-native") as typeof import("react-native");
-  return <Text style={styles.wordmark}>glød</Text>;
-}
-
-function Tagline() {
-  const { Text } = require("react-native") as typeof import("react-native");
-  return <Text style={styles.tagline}>EKTE KJEMI. EKTE MENNESKER.</Text>;
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, paddingHorizontal: 24 },
@@ -68,7 +56,6 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: "row", alignItems: "center", gap: 11 },
   brandDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.terracotta },
   wordmarkWrap: { height: 35, justifyContent: "center" },
-  wordmarkText: { flexDirection: "row" },
   wordmark: { color: colors.cream, fontSize: 29, lineHeight: 34, fontWeight: "700", letterSpacing: -1.7 },
   taglineWrap: { marginTop: -1 },
   tagline: { color: colors.subtle, fontSize: 7, fontWeight: "700", letterSpacing: 1.15 },
