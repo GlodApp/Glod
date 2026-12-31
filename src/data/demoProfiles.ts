@@ -1,7 +1,8 @@
 import type { DemoProfile } from "../types";
 
-// Fictional profiles for local testing only. Gender is explicit so discovery
-// can exercise the same preference filter that a real profile directory will use.
+// Fictional profiles for local testing only. Coordinates point to approximate
+// city centres so the opt-in distance filter can be exercised without implying
+// that a fictional person has a precise or live location.
 export const demoProfiles: DemoProfile[] = [
   {
     id: "nora-demo",
@@ -9,6 +10,7 @@ export const demoProfiles: DemoProfile[] = [
     age: 27,
     gender: "woman",
     city: "Trondheim",
+    coordinates: { latitude: 63.4305, longitude: 10.3951 },
     bio: "Glad i små eventyr, lange frokoster og mennesker som kan le av seg selv. Trives like godt på fjelltur som med en rolig kveld hjemme.",
     interests: ["Tur", "Kaffe", "Musikk", "Matlaging"],
     prompt: "En liten ting som alltid gjør dagen bedre",
@@ -21,6 +23,7 @@ export const demoProfiles: DemoProfile[] = [
     age: 30,
     gender: "man",
     city: "Bergen",
+    coordinates: { latitude: 60.3913, longitude: 5.3221 },
     bio: "Musikknerd med litt for mange spillelister. Liker sjøluft, spontane helgeturer og samtaler som plutselig varer i tre timer.",
     interests: ["Konserter", "Film", "Klatring", "Kaffe"],
     prompt: "Jeg blir alltid glad av",
@@ -33,6 +36,7 @@ export const demoProfiles: DemoProfile[] = [
     age: 25,
     gender: "woman",
     city: "Oslo",
+    coordinates: { latitude: 59.9139, longitude: 10.7522 },
     bio: "Nysgjerrig på det meste, alltid på jakt etter byens beste ramen og ganske svak for dårlige ordspill.",
     interests: ["Mat", "Reiser", "Design", "Brettspill"],
     prompt: "Min ideelle søndag",
@@ -45,6 +49,7 @@ export const demoProfiles: DemoProfile[] = [
     age: 32,
     gender: "man",
     city: "Trondheim",
+    coordinates: { latitude: 63.4305, longitude: 10.3951 },
     bio: "Rolig type med sans for humor, natur og hjemmelaget pizza. Setter pris på folk som er varme, ærlige og litt nerdete.",
     interests: ["Teknologi", "Løping", "Pizza", "Spill"],
     prompt: "Noe jeg gjerne vil lære",
@@ -57,6 +62,7 @@ export const demoProfiles: DemoProfile[] = [
     age: 29,
     gender: "woman",
     city: "Stavanger",
+    coordinates: { latitude: 58.9690, longitude: 5.7331 },
     bio: "Liker å oppdage nye steder, lage mat til venner og få litt for mye ut av en helt vanlig tirsdag.",
     interests: ["Friluft", "Bøker", "Vinyl", "Reiser"],
     prompt: "En ting jeg aldri blir lei av",
