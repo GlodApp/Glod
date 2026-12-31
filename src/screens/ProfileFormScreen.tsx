@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -95,6 +95,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   const [promptQuestion, setPromptQuestion] = useState(initialProfile?.promptQuestion ?? profilePrompts[0]);
   const [promptAnswer, setPromptAnswer] = useState(initialProfile?.promptAnswer ?? "");
   const [photoUri, setPhotoUri] = useState(initialProfile?.photoUri);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [relationshipIntent, setRelationshipIntent] = useState<UserProfile["relationshipIntent"]>(initialProfile?.relationshipIntent);
   const [smoking, setSmoking] = useState<NonNullable<UserProfile["lifestyle"]>["smoking"]>(initialProfile?.lifestyle?.smoking);
   const [drinking, setDrinking] = useState<NonNullable<UserProfile["lifestyle"]>["drinking"]>(initialProfile?.lifestyle?.drinking);
@@ -102,6 +103,10 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   const [children, setChildren] = useState<NonNullable<UserProfile["lifestyle"]>["children"]>(initialProfile?.lifestyle?.children);
   const [isPicking, setIsPicking] = useState(false);
   const calculatedAgePreview = getAgeFromBirthDate(birthDate);
+
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [photoUri]);
 
   const togglePreference = (value: LookingFor) => {
     setLookingFor((current) =>
@@ -213,19 +218,39 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
         </View>
 
         <Pressable onPress={choosePhoto} disabled={isPicking} style={styles.photoPicker} accessibilityRole="button">
-          {photoUri ? (
-            <Image source={{ uri: photoUri }} style={styles.photo} />
+          {photoUri && !photoFailed ? (
+            <Image
+              source={{ uri: photoUri }}
+              style={styles.photo}
+              onError={() => setPhotoFailed(true)}
+              accessibilityLabel="Valgt profilbilde"
+            />
           ) : (
             <View style={styles.photoPlaceholder}>
               <Ionicons name="camera-outline" size={28} color={colors.terracotta} />
-              <Text style={styles.photoText}>Legg til et profilbilde</Text>
-              <Text style={styles.photoHint}>Du kan også gjøre dette senere</Text>
+              <Text style={styles.photoText}>
+                {photoFailed ? "Bildet kunne ikke lastes inn" : "Legg til et profilbilde"}
+              </Text>
+              <Text style={styles.photoHint}>
+                {photoFailed ? "Trykk her for å velge et annet bilde" : "Du kan også gjøre dette senere"}
+              </Text>
             </View>
           )}
           <View style={styles.photoBadge}>
             <Text style={styles.photoBadgeText}>{isPicking ? "ÅPNER…" : photoUri ? "ENDRE BILDE" : "VALGFRITT"}</Text>
           </View>
         </Pressable>
+        {photoUri ? (
+          <Pressable
+            onPress={() => setPhotoUri(undefined)}
+            style={styles.removePhotoButton}
+            accessibilityRole="button"
+            accessibilityLabel="Fjern profilbilde"
+          >
+            <Ionicons name="trash-outline" size={13} color={colors.pass} />
+            <Text style={styles.removePhotoText}>Fjern profilbildet</Text>
+          </Pressable>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>GRUNNLEGGENDE</Text>
@@ -421,6 +446,8 @@ const styles = StyleSheet.create({
   photoHint: { color: colors.subtle, fontSize: 10 },
   photoBadge: { position: "absolute", right: 11, bottom: 11, backgroundColor: "#100E12EE", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 },
   photoBadgeText: { color: colors.cream, fontSize: 8, fontWeight: "800", letterSpacing: 1.1 },
+  removePhotoButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, alignSelf: "center", paddingHorizontal: 12, paddingVertical: 9, marginTop: -17, marginBottom: 17 },
+  removePhotoText: { color: colors.pass, fontSize: 10, fontWeight: "700" },
   section: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 19, marginBottom: 22 },
   sectionTitle: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 1.6, marginBottom: 17 },
   field: { marginBottom: 17 },
