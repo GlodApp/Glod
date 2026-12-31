@@ -6,7 +6,15 @@ import { colors, spacing } from "../theme/tokens";
 export const tabs = ["Oppdag", "Matcher", "Chat", "Profil"] as const;
 export type Tab = (typeof tabs)[number];
 
-type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
+type IoniconName =
+  | "compass"
+  | "compass-outline"
+  | "heart"
+  | "heart-outline"
+  | "chatbubble-ellipses"
+  | "chatbubble-ellipses-outline"
+  | "person"
+  | "person-outline";
 
 type Props = {
   activeTab: Tab;
