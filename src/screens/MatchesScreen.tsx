@@ -1,6 +1,7 @@
 import React from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, radius, typography } from "../theme/tokens";
+import { ProfileAvatar } from "../components/ProfileAvatar";
 import type { LocalMatch } from "../types";
 
 type Props = { matches: LocalMatch[]; onOpenChat: (matchId: string) => void };
@@ -24,11 +25,7 @@ export function MatchesScreen({ matches, onOpenChat }: Props) {
         <View style={styles.list}>
           {matches.map((match) => (
             <Pressable key={match.id} onPress={() => onOpenChat(match.id)} style={({ pressed }) => [styles.matchRow, pressed && styles.pressed]} accessibilityRole="button">
-              {match.profile.imageUrl ? (
-                <Image source={{ uri: match.profile.imageUrl }} style={styles.avatar} />
-              ) : (
-                <View style={styles.avatarFallback}><Text style={styles.avatarInitial}>{match.profile.name.slice(0, 1)}</Text></View>
-              )}
+              <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={58} />
               <View style={styles.matchText}>
                 <Text style={styles.name}>{match.profile.name}, {match.profile.age}</Text>
                 <Text style={styles.preview} numberOfLines={1}>{match.messages[match.messages.length - 1]?.text ?? "Dere har matchet!"}</Text>
@@ -55,9 +52,6 @@ const styles = StyleSheet.create({
   emptyBody: { color: colors.muted, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 8 },
   list: { marginTop: 22, gap: 9 },
   matchRow: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: radius.control, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 13 },
-  avatar: { width: 58, height: 58, borderRadius: 18, backgroundColor: colors.surfaceRaised },
-  avatarFallback: { width: 58, height: 58, borderRadius: 18, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
-  avatarInitial: { color: colors.terracotta, fontSize: 23, fontWeight: "700" },
   matchText: { flex: 1 },
   name: { color: colors.cream, fontSize: 14, fontWeight: "700" },
   preview: { color: colors.muted, fontSize: 11, marginTop: 5 },
