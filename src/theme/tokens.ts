@@ -1,14 +1,18 @@
 export const colors = {
-  background: "#11100F",
-  surface: "#1B1917",
-  surfaceRaised: "#24201D",
-  cream: "#F4EBDD",
-  muted: "#A79B8D",
-  subtle: "#746A61",
-  terracotta: "#C87558",
-  terracottaSoft: "#3A2721",
-  line: "#302B27",
+  background: "#100E12",
+  surface: "#1B171D",
+  surfaceRaised: "#28212A",
+  cream: "#FFF5EC",
+  muted: "#B9ACAA",
+  subtle: "#897D87",
+  terracotta: "#F08A73",
+  terracottaSoft: "#3B252B",
+  line: "#382F39",
   white: "#FFFFFF",
+  ink: "#211317",
+  like: "#A7E0B8",
+  pass: "#F1A097",
+  lilac: "#B8A5F5",
 } as const;
 
 export const spacing = {
@@ -22,14 +26,14 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  card: 22,
-  control: 14,
+  card: 26,
+  control: 16,
   pill: 999,
 } as const;
 
 export const typography = {
   display: 38,
-  title: 26,
+  title: 27,
   heading: 20,
   body: 15,
   small: 12,
