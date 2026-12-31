@@ -99,7 +99,8 @@ function AppContent() {
   const needsProfileUpdate =
     !store.data.profile.birthDate ||
     !store.data.profile.gender ||
-    !store.data.profile.lookingFor?.length;
+    !store.data.profile.lookingFor?.length ||
+    !store.data.profile.photoUri?.trim();
 
   if (needsProfileUpdate) {
     return (
