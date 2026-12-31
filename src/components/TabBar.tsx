@@ -1,17 +1,19 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { colors, spacing } from "../theme/tokens";
 
 export const tabs = ["Oppdag", "Matcher", "Chat", "Profil"] as const;
 export type Tab = (typeof tabs)[number];
+
+type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
 type Props = {
   activeTab: Tab;
   onChange: (tab: Tab) => void;
 };
 
-const icons: Record<Tab, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
+const icons: Record<Tab, { active: IoniconName; inactive: keyof typeof Ionicons.glyphMap }> = {
   Oppdag: { active: "compass", inactive: "compass-outline" },
   Matcher: { active: "heart", inactive: "heart-outline" },
   Chat: { active: "chatbubble-ellipses", inactive: "chatbubble-ellipses-outline" },
