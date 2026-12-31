@@ -98,20 +98,23 @@ function cleanProfile(value: unknown): UserProfile | null {
 
   if (
     !isString(value.name) ||
+    !value.name.trim() ||
     !isFiniteNumber(resolvedAge) ||
     resolvedAge < 18 ||
     resolvedAge > 130 ||
     !isString(value.city) ||
+    !value.city.trim() ||
     !isString(value.bio) ||
+    !value.bio.trim() ||
     !Array.isArray(value.interests) ||
     !isString(value.promptAnswer)
   ) return null;
 
   const profile: UserProfile = {
-    name: value.name,
+    name: value.name.trim(),
     age: resolvedAge,
-    city: value.city,
-    bio: value.bio,
+    city: value.city.trim(),
+    bio: value.bio.trim(),
     interests: interestArray(value.interests),
     promptAnswer: value.promptAnswer,
   };
@@ -160,15 +163,22 @@ function cleanDemoProfile(value: unknown): DemoProfile | null {
   if (!isRecord(value)) return null;
   if (
     !isString(value.id) ||
+    !value.id.trim() ||
     !isString(value.name) ||
+    !value.name.trim() ||
     !isFiniteNumber(value.age) ||
+    !Number.isInteger(value.age) ||
     value.age < 18 ||
     (value.gender !== "woman" && value.gender !== "man") ||
     !isString(value.city) ||
+    !value.city.trim() ||
     !isString(value.bio) ||
+    !value.bio.trim() ||
     !Array.isArray(value.interests) ||
     !isString(value.prompt) ||
+    !value.prompt.trim() ||
     !isString(value.promptAnswer) ||
+    !value.promptAnswer.trim() ||
     !isString(value.imageUrl) ||
     !value.imageUrl.trim()
   ) return null;
@@ -214,6 +224,7 @@ function cleanMessage(value: unknown): ChatMessage | null {
   if (!isRecord(value)) return null;
   if (
     !isString(value.id) ||
+    !value.id.trim() ||
     !isString(value.text) ||
     !value.text.trim() ||
     (value.sender !== "me" && value.sender !== "them") ||
