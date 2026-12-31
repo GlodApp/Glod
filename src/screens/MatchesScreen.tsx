@@ -220,7 +220,7 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
         presentationStyle="overFullScreen"
         onRequestClose={closeDetails}
       >
-        {selected ? (
+        {selectedMatch ? (
           <View style={styles.modalBackdrop}>
             <Pressable style={styles.modalDismiss} onPress={closeDetails} accessibilityLabel="Lukk profil" />
             <View style={styles.detailSheet}>
@@ -234,11 +234,11 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                       style={styles.detailPhoto}
                       resizeMode="cover"
                       onError={() => setDetailPhotoFailed(true)}
-                      accessibilityLabel={`Bilde ${detailPhotoIndex + 1} av ${detailPhotos.length} av ${selected.profile.name}`}
+                      accessibilityLabel={`Bilde ${detailPhotoIndex + 1} av ${detailPhotos.length} av ${selectedMatch.profile.name}`}
                     />
                   ) : (
                     <View style={styles.photoFallback}>
-                      <Text style={styles.fallbackInitial}>{selected.profile.name.slice(0, 1)}</Text>
+                      <Text style={styles.fallbackInitial}>{selectedMatch.profile.name.slice(0, 1)}</Text>
                     </View>
                   )}
                   <View style={styles.detailShade} />
@@ -284,10 +284,10 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                     <Ionicons name="close" size={21} color={colors.cream} />
                   </Pressable>
                   <View style={styles.detailHeroText}>
-                    <Text style={styles.detailName}>{selected.profile.name}, {selected.profile.age}</Text>
+                    <Text style={styles.detailName}>{selectedMatch.profile.name}, {selectedMatch.profile.age}</Text>
                     <View style={styles.cityRow}>
                       <Ionicons name="location-outline" size={13} color={colors.cream} />
-                      <Text style={styles.city}>{selected.profile.city}</Text>
+                      <Text style={styles.city}>{selectedMatch.profile.city}</Text>
                     </View>
                   </View>
                 </View>
@@ -297,12 +297,12 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                     <Ionicons name="heart" size={12} color={colors.terracotta} />
                     <Text style={styles.detailMatchText}>Dere har matchet</Text>
                   </View>
-                  <Text style={styles.detailSection}>LITT OM {selected.profile.name.toLocaleUpperCase("nb-NO")}</Text>
-                  <Text style={styles.detailBio}>{selected.profile.bio}</Text>
+                  <Text style={styles.detailSection}>LITT OM {selectedMatch.profile.name.toLocaleUpperCase("nb-NO")}</Text>
+                  <Text style={styles.detailBio}>{selectedMatch.profile.bio}</Text>
 
                   <Text style={[styles.detailSection, styles.detailSectionSpace]}>INTERESSER</Text>
                   <View style={styles.detailInterests}>
-                    {selected.profile.interests.map((interest) => (
+                    {selectedMatch.profile.interests.map((interest) => (
                       <View key={interest} style={styles.detailInterest}>
                         <Text style={styles.detailInterestText}>{interest}</Text>
                       </View>
@@ -310,10 +310,10 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                   </View>
 
                   {(() => {
-                    const sharedInterests = selected.profile.interests.filter((interest) =>
+                    const sharedInterests = selectedMatch.profile.interests.filter((interest) =>
                       userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO")),
                     );
-                    const starters = getConversationStarters(selected.profile.name, selected.profile.interests, sharedInterests);
+                    const starters = getConversationStarters(selectedMatch.profile.name, selectedMatch.profile.interests, sharedInterests);
                     return (
                       <>
                         <View style={styles.sharedCard}>
@@ -338,7 +338,7 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                         <View style={styles.starterList}>
                           {starters.map((starter) => (
                             <Pressable key={starter} onPress={() => {
-                              const matchId = selected.id;
+                              const matchId = selectedMatch.id;
                               setSelected(null);
                               onOpenChat(matchId, starter);
                             }} style={({ pressed }) => [styles.starterButton, pressed && styles.pressed]} accessibilityRole="button">
@@ -356,8 +356,8 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                       <Ionicons name="chatbubble-ellipses" size={15} color={colors.terracotta} />
                     </View>
                     <View style={styles.promptCopy}>
-                      <Text style={styles.promptQuestion}>{selected.profile.prompt}</Text>
-                      <Text style={styles.promptAnswer}>{selected.profile.promptAnswer}</Text>
+                      <Text style={styles.promptQuestion}>{selectedMatch.profile.prompt}</Text>
+                      <Text style={styles.promptAnswer}>{selectedMatch.profile.promptAnswer}</Text>
                     </View>
                   </View>
 
