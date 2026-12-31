@@ -33,6 +33,8 @@ export type DemoProfile = {
   prompt: string;
   promptAnswer: string;
   imageUrl: string;
+  /** Additional fictional gallery images for the discovery-card prototype. */
+  imageUrls?: string[];
 };
 
 export type ChatMessage = {
