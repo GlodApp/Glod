@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.25.0 — Profile quality and conversation privacy**
+**0.26.0 — Consistent profile photo requirements**
 
-This release limits inbox search to message text in existing conversations, requires a profile photo before saving, and refreshes conversation activity labels while the inbox is open.
+This release enforces the required profile photo for existing saved profiles as well as new profiles, and normalizes empty photo references in local storage.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -20,11 +20,13 @@ This release limits inbox search to message text in existing conversations, requ
 - Local pause, block and report controls.
 - Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
-## Everyday quality-of-life improvements in 0.25.0
+## Everyday quality-of-life improvements in 0.26.0
 
 - Inbox search is limited to message text inside conversations that already exist. Names, cities and profile biographies are not searchable, and the app has no global user search.
 - Relative activity labels in the inbox refresh once per minute while the screen remains open.
 - A profile cannot be created or saved without a selected profile photo; a photo that fails to load must be replaced.
+- Existing saved profiles without a usable photo are routed back to profile completion before the rest of the app can be used.
+- Empty or whitespace-only photo URIs are treated as missing during storage normalization, so legacy data cannot bypass the profile-photo requirement.
 - Conversation view follows new content only while the reader is near the bottom; scrolling up to read older messages no longer gets interrupted by automatic jumps.
 - Sending a message and focusing the composer still scrolls to the newest message.
 - Profile photo editor supports removing a selected picture and shows a recoverable placeholder if the image URI is unavailable.
@@ -90,7 +92,7 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.25.0
+## GLØD 0.26.0
 
-- Version bumped to 0.25.0; iOS build number 25.
-- Includes restricted inbox message search, a required profile photo, refreshed activity labels, chat auto-scroll, profile photo management, saved-age refresh, duplicate message/match normalization, and cleaner test-data reset behavior.
+- Version bumped to 0.26.0; iOS build number 26.
+- Includes required photo enforcement for new and existing profiles, restricted inbox message search, refreshed activity labels, chat auto-scroll, saved-age refresh, duplicate message/match normalization, and cleaner test-data reset behavior.
