@@ -34,7 +34,41 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter(isString) : [];
+  return Array.isArray(value) ? [...new Set(value.filter(isString))] : [];
+}
+
+function getAgeFromBirthDate(value: string): number | null {
+  const parts = value.split(".");
+  if (parts.length !== 3 || parts[0].length !== 2 || parts[1].length !== 2 || parts[2].length !== 4) {
+    return null;
+  }
+
+  const day = Number(parts[0]);
+  const month = Number(parts[1]);
+  const year = Number(parts[2]);
+  if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year) || year < 1900) {
+    return null;
+  }
+
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day ||
+    birthDate > new Date()
+  ) {
+    return null;
+  }
+
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  if (
+    today.getMonth() < month - 1 ||
+    (today.getMonth() === month - 1 && today.getDate() < day)
+  ) {
+    age -= 1;
+  }
+  return age;
 }
 
 function interestArray(value: unknown): string[] {
@@ -58,11 +92,15 @@ function isLookingFor(value: unknown): value is LookingFor {
 
 function cleanProfile(value: unknown): UserProfile | null {
   if (!isRecord(value)) return null;
+  const savedBirthDate = isString(value.birthDate) ? value.birthDate : null;
+  const calculatedAge = savedBirthDate ? getAgeFromBirthDate(savedBirthDate) : null;
+  const resolvedAge = calculatedAge ?? value.age;
+
   if (
     !isString(value.name) ||
-    !isFiniteNumber(value.age) ||
-    value.age < 18 ||
-    value.age > 130 ||
+    !isFiniteNumber(resolvedAge) ||
+    resolvedAge < 18 ||
+    resolvedAge > 130 ||
     !isString(value.city) ||
     !isString(value.bio) ||
     !Array.isArray(value.interests) ||
@@ -71,14 +109,16 @@ function cleanProfile(value: unknown): UserProfile | null {
 
   const profile: UserProfile = {
     name: value.name,
-    age: value.age,
+    age: resolvedAge,
     city: value.city,
     bio: value.bio,
     interests: interestArray(value.interests),
     promptAnswer: value.promptAnswer,
   };
 
-  if (isString(value.birthDate)) profile.birthDate = value.birthDate;
+  // A valid date of birth is authoritative so displayed age stays current
+  // when the app is reopened after the user's birthday.
+  if (savedBirthDate && calculatedAge !== null) profile.birthDate = savedBirthDate;
   if (isGender(value.gender)) profile.gender = value.gender;
   if (isString(value.promptQuestion)) profile.promptQuestion = value.promptQuestion;
   if (isString(value.photoUri)) profile.photoUri = value.photoUri;
@@ -188,25 +228,40 @@ function cleanMatch(value: unknown): LocalMatch | null {
   if (!profile || profile.id !== value.id || !Array.isArray(value.messages)) {
     return null;
   }
+  const messagesById = new Map<string, ChatMessage>();
+  for (const candidate of value.messages) {
+    const message = cleanMessage(candidate);
+    if (message && !messagesById.has(message.id)) {
+      messagesById.set(message.id, message);
+    }
+  }
+
   return {
     id: value.id,
     profile,
     matchedAt: value.matchedAt,
-    messages: value.messages
-      .map(cleanMessage)
-      .filter((message): message is ChatMessage => message !== null),
+    messages: [...messagesById.values()].sort((a, b) => a.createdAt - b.createdAt),
   };
 }
 
 function normalizeAppStore(value: unknown): AppStore {
   if (!isRecord(value) || value.schemaVersion !== 1) return emptyAppStore;
+
+  const matchesById = new Map<string, LocalMatch>();
+  if (Array.isArray(value.matches)) {
+    for (const candidate of value.matches) {
+      const match = cleanMatch(candidate);
+      if (match && !matchesById.has(match.id)) {
+        matchesById.set(match.id, match);
+      }
+    }
+  }
+
   return {
     schemaVersion: 1,
     profile: cleanProfile(value.profile),
     seenProfileIds: stringArray(value.seenProfileIds),
-    matches: Array.isArray(value.matches)
-      ? value.matches.map(cleanMatch).filter((match): match is LocalMatch => match !== null)
-      : [],
+    matches: [...matchesById.values()],
     blockedProfileIds: stringArray(value.blockedProfileIds),
     reportedProfileIds: stringArray(value.reportedProfileIds),
     discoveryPaused: value.discoveryPaused === true,
