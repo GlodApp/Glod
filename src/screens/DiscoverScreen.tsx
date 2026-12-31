@@ -84,6 +84,7 @@ export function DiscoverScreen({
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const locationRequestInFlight = useRef(false);
   const swipePosition = useRef(new Animated.ValueXY()).current;
   const swipeLocked = useRef(false);
   const { width, height } = useWindowDimensions();
@@ -189,6 +190,8 @@ export function DiscoverScreen({
   }, [profile?.id, activePhotoIndex]);
 
   const enableLocation = useCallback(async () => {
+    if (locationRequestInFlight.current) return;
+    locationRequestInFlight.current = true;
     setLocationError(null);
     setLocationLoading(true);
     try {
@@ -200,15 +203,29 @@ export function DiscoverScreen({
       const current = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
       });
-      setUserCoordinates({
-        latitude: current.coords.latitude,
-        longitude: current.coords.longitude,
-      });
+      const { latitude, longitude } = current.coords;
+      if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 || latitude > 90 ||
+        longitude < -180 || longitude > 180
+      ) {
+        setLocationError("Posisjonen kunne ikke kontrolleres. Prøv igjen.");
+        return;
+      }
+      setUserCoordinates({ latitude, longitude });
     } catch {
       setLocationError("Kunne ikke hente posisjonen. Prøv igjen når du har bedre dekning.");
     } finally {
+      locationRequestInFlight.current = false;
       setLocationLoading(false);
     }
+  }, []);
+
+  const disableLocation = useCallback(() => {
+    setUserCoordinates(null);
+    setFilters((current) => ({ ...current, maxDistanceKm: 250 }));
+    setLocationError(null);
   }, []);
 
   const completeSwipe = useCallback((decision: SwipeDecision) => {
@@ -297,38 +314,47 @@ export function DiscoverScreen({
 
   if (!profile) {
     const filteredOutAll = unseenProfiles.length > 0;
+    const noEligibleProfiles = profiles.length === 0;
     return (
       <View style={styles.finished}>
         <View style={styles.finishedIcon}>
           <Ionicons
-            name={filteredOutAll ? "options-outline" : "sparkles-outline"}
+            name={noEligibleProfiles ? "heart-dislike-outline" : filteredOutAll ? "options-outline" : "sparkles-outline"}
             size={33}
             color={colors.terracotta}
           />
         </View>
         <Text style={styles.finishedTitle}>
-          {filteredOutAll ? "Ingen profiler i dette utvalget." : "Bunken er tom."}
+          {noEligibleProfiles
+            ? "Ingen profiler tilgjengelig."
+            : filteredOutAll ? "Ingen profiler i dette utvalget." : "Bunken er tom."}
         </Text>
         <Text style={styles.finishedBody}>
-          {filteredOutAll
-            ? "Prøv å utvide avstanden, aldersspennet eller interessene dine."
-            : "Du har sett alle profilene i denne testbunken. Start på nytt for å se dem igjen."}
+          {noEligibleProfiles
+            ? "Ingen testprofiler passer med valgene dine akkurat nå. Du kan endre hvem du ønsker å bli kjent med under Profil, eller nullstille testdata for å tilbakestille lokale blokkeringer og rapporter."
+            : filteredOutAll
+              ? "Prøv å utvide avstanden, aldersspennet eller interessene dine."
+              : "Du har sett alle profilene i denne testbunken. Start på nytt for å se dem igjen."}
         </Text>
-        {filteredOutAll ? (
-          <Pressable onPress={resetFilters} style={styles.restartButton} accessibilityRole="button">
-            <Ionicons name="options" size={17} color={colors.ink} />
-            <Text style={styles.restartText}>Nullstill filtrene</Text>
+        {!noEligibleProfiles ? (
+          filteredOutAll ? (
+            <Pressable onPress={resetFilters} style={styles.restartButton} accessibilityRole="button">
+              <Ionicons name="options" size={17} color={colors.ink} />
+              <Text style={styles.restartText}>Nullstill filtrene</Text>
+            </Pressable>
+          ) : (
+            <Pressable onPress={onRestart} style={styles.restartButton} accessibilityRole="button">
+              <Ionicons name="refresh" size={17} color={colors.ink} />
+              <Text style={styles.restartText}>Start bunken på nytt</Text>
+            </Pressable>
+          )
+        ) : null}
+        {!noEligibleProfiles ? (
+          <Pressable onPress={() => setFiltersVisible(true)} style={styles.secondaryFilterButton} accessibilityRole="button">
+            <Ionicons name="options-outline" size={15} color={colors.lilac} />
+            <Text style={styles.secondaryFilterText}>Endre filtre</Text>
           </Pressable>
-        ) : (
-          <Pressable onPress={onRestart} style={styles.restartButton} accessibilityRole="button">
-            <Ionicons name="refresh" size={17} color={colors.ink} />
-            <Text style={styles.restartText}>Start bunken på nytt</Text>
-          </Pressable>
-        )}
-        <Pressable onPress={() => setFiltersVisible(true)} style={styles.secondaryFilterButton} accessibilityRole="button">
-          <Ionicons name="options-outline" size={15} color={colors.lilac} />
-          <Text style={styles.secondaryFilterText}>Endre filtre</Text>
-        </Pressable>
+        ) : null}
         <DiscoveryFilterSheet
           visible={filtersVisible}
           filters={filters}
@@ -339,6 +365,7 @@ export function DiscoverScreen({
           onClose={() => setFiltersVisible(false)}
           onChange={setFilters}
           onEnableLocation={enableLocation}
+          onDisableLocation={disableLocation}
           onReset={resetFilters}
         />
       </View>
@@ -535,6 +562,7 @@ export function DiscoverScreen({
         onClose={() => setFiltersVisible(false)}
         onChange={setFilters}
         onEnableLocation={enableLocation}
+        onDisableLocation={disableLocation}
         onReset={resetFilters}
       />
     </ScrollView>
