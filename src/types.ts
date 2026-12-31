@@ -15,6 +15,13 @@ export type UserProfile = {
   promptQuestion?: string;
   promptAnswer: string;
   photoUri?: string;
+  relationshipIntent?: "longTerm" | "open" | "friends" | "unsure";
+  lifestyle?: {
+    smoking?: "no" | "sometimes" | "yes";
+    drinking?: "no" | "sometimes" | "yes";
+    exercise?: "often" | "sometimes" | "rarely";
+    children?: "have" | "want" | "dontWant" | "unsure";
+  };
 };
 
 export type Coordinates = {
