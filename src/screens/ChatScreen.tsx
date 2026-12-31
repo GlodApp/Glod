@@ -23,9 +23,9 @@ type Props = {
 export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: Props) {
   const selected = matches.find((match) => match.id === selectedMatchId) ?? null;
 
-  if (selectedMatchId && !selected) {
-    onSelectMatch(null);
-  }
+  useEffect(() => {
+    if (selectedMatchId && !selected) onSelectMatch(null);
+  }, [selectedMatchId, selected, onSelectMatch]);
 
   if (selected) {
     return (
