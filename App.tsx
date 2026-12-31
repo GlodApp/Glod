@@ -105,8 +105,6 @@ function AppContent() {
     );
   }
 
-  // The conversation view gets the full available height: the floating tab bar
-  // is intentionally hidden while a specific chat is open.
   const isConversationOpen = activeTab === "Chat" && selectedMatchId !== null;
 
   return (
@@ -120,7 +118,8 @@ function AppContent() {
           </View>
         ) : null}
         <View style={styles.content}>
-          {activeTab === "Oppdag" ? (
+          {/* Keep discovery mounted so its filters and opted-in position survive tab changes. */}
+          <View style={activeTab === "Oppdag" ? styles.activeScreen : styles.inactiveScreen}>
             <DiscoverScreen
               profiles={eligibleProfiles}
               seenProfileIds={store.data.seenProfileIds}
@@ -132,7 +131,7 @@ function AppContent() {
                 setMatchNotice(null);
               }}
             />
-          ) : null}
+          </View>
           {activeTab === "Matcher" ? (
             <MatchesScreen matches={store.data.matches} onOpenChat={openChat} />
           ) : null}
@@ -174,6 +173,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   shell: { flex: 1, paddingHorizontal: 22 },
   content: { flex: 1, minHeight: 0 },
+  activeScreen: { flex: 1, minHeight: 0 },
+  inactiveScreen: { display: "none" },
   loading: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 16 },
   loadingWordmark: { color: colors.cream, fontSize: 42, fontWeight: "700", letterSpacing: -2 },
   loadingText: { color: colors.muted, fontSize: 12 },
