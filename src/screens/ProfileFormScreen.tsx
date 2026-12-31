@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { colors, radius, typography } from "../theme/tokens";
+import { colors, radius } from "../theme/tokens";
 import type { UserProfile } from "../types";
 
 type Props = {
@@ -22,9 +22,39 @@ type Props = {
   onCancel?: () => void;
 };
 
+function formatBirthDateInput(value: string) {
+  const digits = value.replace(/\\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}.${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+}
+
+function getAgeFromBirthDate(value: string): number | null {
+  const match = /^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/.exec(value);
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) return null;
+
+  const today = new Date();
+  if (birthDate > today) return null;
+  let age = today.getFullYear() - year;
+  const hasHadBirthdayThisYear =
+    today.getMonth() > month - 1 ||
+    (today.getMonth() === month - 1 && today.getDate() >= day);
+  if (!hasHadBirthdayThisYear) age -= 1;
+  return age;
+}
+
 export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Props) {
   const [name, setName] = useState(initialProfile?.name ?? "");
-  const [age, setAge] = useState(initialProfile ? String(initialProfile.age) : "");
+  const [birthDate, setBirthDate] = useState(initialProfile?.birthDate ?? "");
   const [city, setCity] = useState(initialProfile?.city ?? "");
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
   const [interests, setInterests] = useState(initialProfile?.interests.join(", ") ?? "");
@@ -63,14 +93,18 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
     const cleanName = name.trim();
     const cleanCity = city.trim();
     const cleanBio = bio.trim();
-    const parsedAge = Number(age);
+    const calculatedAge = getAgeFromBirthDate(birthDate);
 
     if (cleanName.length < 2) {
       Alert.alert("Legg inn navnet ditt", "Navnet må inneholde minst to tegn.");
       return;
     }
-    if (!Number.isInteger(parsedAge) || parsedAge < 20 || parsedAge > 45) {
-      Alert.alert("Sjekk alderen", "GLØD-testen er satt opp for aldersgruppen 20–45 år.");
+    if (calculatedAge === null) {
+      Alert.alert("Sjekk fødselsdatoen", "Skriv inn en gyldig dato i formatet DD.MM.ÅÅÅÅ.");
+      return;
+    }
+    if (calculatedAge < 20 || calculatedAge > 45) {
+      Alert.alert("Aldersgrense", "GLØD-testen er satt opp for aldersgruppen 20–45 år.");
       return;
     }
     if (cleanCity.length < 2) {
@@ -84,7 +118,8 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
 
     onSave({
       name: cleanName,
-      age: parsedAge,
+      birthDate,
+      age: calculatedAge,
       city: cleanCity,
       bio: cleanBio,
       interests: interests.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 8),
@@ -127,16 +162,25 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
 
         <View style={styles.field}>
           <Text style={styles.label}>FORNAVN</Text>
-          <TextInput value={name} onChangeText={setName} placeholder="Hva skal vi kalle deg?" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={40} returnKeyType="next" />
+          <TextInput value={name} onChangeText={setName} placeholder="Skriv fornavnet ditt" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={40} returnKeyType="next" />
         </View>
         <View style={styles.row}>
-          <View style={[styles.field, styles.ageField]}>
-            <Text style={styles.label}>ALDER</Text>
-            <TextInput value={age} onChangeText={setAge} placeholder="27" placeholderTextColor={colors.subtle} style={styles.input} keyboardType="number-pad" maxLength={2} />
+          <View style={[styles.field, styles.birthDateField]}>
+            <Text style={styles.label}>FØDSELSDATO</Text>
+            <TextInput
+              value={birthDate}
+              onChangeText={(value) => setBirthDate(formatBirthDateInput(value))}
+              placeholder="DD.MM.ÅÅÅÅ"
+              placeholderTextColor={colors.subtle}
+              style={styles.input}
+              keyboardType="number-pad"
+              maxLength={10}
+              returnKeyType="next"
+            />
           </View>
           <View style={[styles.field, styles.cityField]}>
             <Text style={styles.label}>STED</Text>
-            <TextInput value={city} onChangeText={setCity} placeholder="Trondheim" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} />
+            <TextInput value={city} onChangeText={setCity} placeholder="Skriv inn bosted" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} returnKeyType="next" />
           </View>
         </View>
         <View style={styles.field}>
@@ -146,7 +190,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
         </View>
         <View style={styles.field}>
           <Text style={styles.label}>INTERESSER</Text>
-          <TextInput value={interests} onChangeText={setInterests} placeholder="Musikk, tur, matlaging…" placeholderTextColor={colors.subtle} style={styles.input} maxLength={120} />
+          <TextInput value={interests} onChangeText={setInterests} placeholder="Legg til interessene dine" placeholderTextColor={colors.subtle} style={styles.input} maxLength={120} />
           <Text style={styles.hint}>Skill interessene med komma.</Text>
         </View>
         <View style={styles.field}>
@@ -185,7 +229,7 @@ const styles = StyleSheet.create({
   photoBadgeText: { color: colors.cream, fontSize: 8, fontWeight: "700", letterSpacing: 1 },
   field: { marginBottom: 17 },
   row: { flexDirection: "row", gap: 12 },
-  ageField: { width: 96 },
+  birthDateField: { flex: 1.1 },
   cityField: { flex: 1 },
   label: { color: colors.terracotta, fontSize: 9, fontWeight: "700", letterSpacing: 1.5, marginBottom: 8 },
   input: { minHeight: 50, borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.cream, paddingHorizontal: 15, paddingVertical: 12, fontSize: 14 },
