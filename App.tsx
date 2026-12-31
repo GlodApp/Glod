@@ -1,64 +1,151 @@
-import React, { useState } from "react";
-import { StatusBar, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React, { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { AppHeader } from "./src/components/AppHeader";
 import { TabBar, Tab } from "./src/components/TabBar";
+import { demoProfiles } from "./src/data/demoProfiles";
+import { useGlodStore } from "./src/hooks/useGlodStore";
+import { ChatScreen } from "./src/screens/ChatScreen";
 import { DiscoverScreen } from "./src/screens/DiscoverScreen";
-import { EmptyStateScreen } from "./src/screens/EmptyStateScreen";
+import { MatchesScreen } from "./src/screens/MatchesScreen";
+import { ProfileFormScreen } from "./src/screens/ProfileFormScreen";
+import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { colors } from "./src/theme/tokens";
+import { DemoProfile } from "./src/types";
 
-export default function App() {
+function AppContent() {
+  const store = useGlodStore();
   const [activeTab, setActiveTab] = useState<Tab>("Oppdag");
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const [matchNotice, setMatchNotice] = useState<string | null>(null);
+
+  const nextProfile = useMemo(
+    () => demoProfiles.find((profile) => !store.data.seenProfileIds.includes(profile.id)) ?? null,
+    [store.data.seenProfileIds],
+  );
+
+  if (!store.isReady) {
+    return (
+      <SafeAreaView style={styles.loading} edges={["top", "bottom"]}>
+        <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+        <Text style={styles.loadingWordmark}>glød</Text>
+        <ActivityIndicator color={colors.terracotta} />
+        <Text style={styles.loadingText}>Gjør klart testmiljøet…</Text>
+      </SafeAreaView>
+    );
+  }
+
+  const handleLike = (profile: DemoProfile) => {
+    store.likeProfile(profile);
+    setMatchNotice(`Demo-match med ${profile.name}! Du finner samtalen under Matcher.`);
+  };
+
+  const handleTabChange = (tab: Tab) => {
+    if (tab !== "Chat") setSelectedMatchId(null);
+    setActiveTab(tab);
+  };
+
+  const openChat = (matchId: string) => {
+    setSelectedMatchId(matchId);
+    setActiveTab("Chat");
+  };
+
+  const resetEverything = () => {
+    store.resetEverything();
+    setActiveTab("Oppdag");
+    setSelectedMatchId(null);
+    setMatchNotice(null);
+  };
+
+  if (!store.data.profile) {
+    return (
+      <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
+        <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+        <ProfileFormScreen
+          mode="create"
+          onSave={(profile) => {
+            store.saveProfile(profile);
+            setActiveTab("Oppdag");
+          }}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
       <StatusBar barStyle="light-content" backgroundColor={colors.background} />
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandDot} />
-            <View>
-              <View style={styles.wordmarkWrap}>
-                <Text style={styles.wordmark}>glød</Text>
-              </View>
-              <View style={styles.taglineWrap}>
-                <Text style={styles.tagline}>EKTE KJEMI. EKTE MENNESKER.</Text>
-              </View>
-            </View>
+      <View style={styles.shell}>
+        <AppHeader />
+        {store.storageError ? (
+          <View style={styles.storageWarning}>
+            <Text style={styles.storageWarningText}>{store.storageError}</Text>
           </View>
-          <View style={styles.headerStatus} />
-        </View>
-
+        ) : null}
         <View style={styles.content}>
           {activeTab === "Oppdag" ? (
-            <DiscoverScreen />
-          ) : (
-            <EmptyStateScreen tab={activeTab} />
-          )}
+            <DiscoverScreen
+              key={nextProfile?.id ?? "discover-finished"}
+              profile={nextProfile}
+              remaining={demoProfiles.length - store.data.seenProfileIds.length}
+              notice={matchNotice}
+              onPass={(profile) => store.passProfile(profile.id)}
+              onLike={handleLike}
+              onRestart={() => {
+                store.restartDiscovery();
+                setMatchNotice(null);
+              }}
+            />
+          ) : null}
+          {activeTab === "Matcher" ? (
+            <MatchesScreen matches={store.data.matches} onOpenChat={openChat} />
+          ) : null}
+          {activeTab === "Chat" ? (
+            <ChatScreen
+              matches={store.data.matches}
+              selectedMatchId={selectedMatchId}
+              onSelectMatch={setSelectedMatchId}
+              onSend={store.sendMessage}
+            />
+          ) : null}
+          {activeTab === "Profil" ? (
+            <ProfileScreen
+              profile={store.data.profile}
+              matchCount={store.data.matches.length}
+              onSave={store.saveProfile}
+              onResetDemo={store.resetDemo}
+              onResetEverything={resetEverything}
+            />
+          ) : null}
         </View>
-
-        <TabBar activeTab={activeTab} onChange={setActiveTab} />
+        <TabBar activeTab={activeTab} onChange={handleTabChange} />
       </View>
     </SafeAreaView>
   );
 }
 
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  container: { flex: 1, paddingHorizontal: 24 },
-  header: {
-    height: 68,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-  },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 11 },
-  brandDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.terracotta },
-  wordmarkWrap: { height: 35, justifyContent: "center" },
-  wordmark: { color: colors.cream, fontSize: 29, lineHeight: 34, fontWeight: "700", letterSpacing: -1.7 },
-  taglineWrap: { marginTop: -1 },
-  tagline: { color: colors.subtle, fontSize: 7, fontWeight: "700", letterSpacing: 1.15 },
-  headerStatus: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.terracotta },
+  root: { flex: 1, backgroundColor: colors.background },
+  shell: { flex: 1, paddingHorizontal: 22 },
   content: { flex: 1 },
+  loading: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 16 },
+  loadingWordmark: { color: colors.cream, fontSize: 42, fontWeight: "700", letterSpacing: -2 },
+  loadingText: { color: colors.muted, fontSize: 12 },
+  storageWarning: { backgroundColor: "#442A23", borderRadius: 9, padding: 10, marginTop: 10 },
+  storageWarningText: { color: colors.cream, fontSize: 11, lineHeight: 16 },
 });
