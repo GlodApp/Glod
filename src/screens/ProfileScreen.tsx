@@ -124,7 +124,7 @@ export function ProfileScreen({ profile, matchCount, discoveryPaused, onToggleDi
 
         {profile.relationshipIntent ? (
           <>
-            <Text style={[styles.sectionLabel, styles.bioLabel]}>SER ETTER</Text>
+            <Text style={[styles.sectionLabel, styles.bioLabel]}>RELASJONSINTENSJON</Text>
             <Text style={styles.bio}>
               {profile.relationshipIntent === "longTerm" ? "Et seriøst forhold" :
                 profile.relationshipIntent === "open" ? "Åpen for mulighetene" :
