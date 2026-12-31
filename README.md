@@ -4,25 +4,27 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.24.0 — Everyday polish and data consistency**
+**0.25.0 — Profile quality and conversation privacy**
 
-This release improves chat search and scrolling, makes profile photo management clearer, and tightens local data consistency for ages and conversations.
+This release limits inbox search to message text in existing conversations, requires a profile photo before saving, and refreshes conversation activity labels while the inbox is open.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
 ## Current features
 
 - Native iOS Liquid Glass floating tab bar on supported iOS 26+ devices, with a GLØD-styled fallback on earlier versions.
-- Local profile creation/editing, prompts, interests, relationship intention and optional lifestyle details.
+- Local profile creation/editing with at least one required profile photo, prompts, interests, relationship intention and optional lifestyle details.
 - Add, change and remove the local profile image, with a fallback if the selected image cannot be loaded.
 - Fictional discovery profiles with age, distance and shared-interest filters, gallery navigation and daily pick.
-- Local demo matches, searchable chat inbox, messages and reactions.
+- Local demo matches, message-only search within existing conversations, messages and reactions. There is no global user search or public people directory.
 - Local pause, block and report controls.
 - Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
-## Everyday quality-of-life improvements in 0.24.0
+## Everyday quality-of-life improvements in 0.25.0
 
-- Chat search now searches profile name, city, bio and the full message history, not just the latest message.
+- Inbox search is limited to message text inside conversations that already exist. Names, cities and profile biographies are not searchable, and the app has no global user search.
+- Relative activity labels in the inbox refresh once per minute while the screen remains open.
+- A profile cannot be created or saved without a selected profile photo; a photo that fails to load must be replaced.
 - Conversation view follows new content only while the reader is near the bottom; scrolling up to read older messages no longer gets interrupted by automatic jumps.
 - Sending a message and focusing the composer still scrolls to the newest message.
 - Profile photo editor supports removing a selected picture and shows a recoverable placeholder if the image URI is unavailable.
@@ -88,7 +90,7 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.24.0
+## GLØD 0.25.0
 
-- Version bumped to 0.24.0; iOS build number 24.
-- Includes chat search, chat auto-scroll, profile photo management, saved-age refresh, duplicate message/match normalization, and cleaner test-data reset behavior.
+- Version bumped to 0.25.0; iOS build number 25.
+- Includes restricted inbox message search, a required profile photo, refreshed activity labels, chat auto-scroll, profile photo management, saved-age refresh, duplicate message/match normalization, and cleaner test-data reset behavior.
