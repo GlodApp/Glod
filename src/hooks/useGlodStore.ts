@@ -93,6 +93,23 @@ export function useGlodStore() {
     }));
   }, []);
 
+  const toggleReaction = useCallback((matchId: string, messageId: string, reaction: string) => {
+    setData((current) => ({
+      ...current,
+      matches: current.matches.map((match) => {
+        if (match.id !== matchId) return match;
+        return {
+          ...match,
+          messages: match.messages.map((message) => {
+            if (message.id !== messageId) return message;
+            const reactions = message.reactions ?? [];
+            return { ...message, reactions: reactions.includes(reaction) ? reactions.filter((item) => item !== reaction) : [...reactions, reaction] };
+          }),
+        };
+      }),
+    }));
+  }, []);
+
   const restartDiscovery = useCallback(() => {
     setData((current) => ({ ...current, seenProfileIds: [] }));
   }, []);
@@ -114,6 +131,7 @@ export function useGlodStore() {
     passProfile,
     likeProfile,
     sendMessage,
+    toggleReaction,
     restartDiscovery,
     resetDemo,
     resetEverything,
