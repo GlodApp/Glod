@@ -28,8 +28,7 @@ function AppContent() {
 
   const eligibleProfiles = useMemo(() => {
     const preferences = store.data.profile?.lookingFor;
-    // Older local profiles may not have preferences yet. Keep the demo usable
-    // until the owner updates their profile, then apply the explicit filter.
+    // Profiles without saved preferences must complete profile setup first.
     if (!preferences?.length) return [];
     return demoProfiles.filter((profile) =>
       preferences.includes(profile.gender === "man" ? "men" : "women"),
