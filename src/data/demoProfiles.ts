@@ -1,11 +1,13 @@
 import type { DemoProfile } from "../types";
 
-// These are fictional demo accounts. They never represent real GLØD members.
+// Fictional profiles for local testing only. Gender is explicit so discovery
+// can exercise the same preference filter that a real profile directory will use.
 export const demoProfiles: DemoProfile[] = [
   {
     id: "nora-demo",
     name: "Nora",
     age: 27,
+    gender: "woman",
     city: "Trondheim",
     bio: "Glad i små eventyr, lange frokoster og mennesker som kan le av seg selv. Trives like godt på fjelltur som med en rolig kveld hjemme.",
     interests: ["Tur", "Kaffe", "Musikk", "Matlaging"],
@@ -17,6 +19,7 @@ export const demoProfiles: DemoProfile[] = [
     id: "elias-demo",
     name: "Elias",
     age: 30,
+    gender: "man",
     city: "Bergen",
     bio: "Musikknerd med litt for mange spillelister. Liker sjøluft, spontane helgeturer og samtaler som plutselig varer i tre timer.",
     interests: ["Konserter", "Film", "Klatring", "Kaffe"],
@@ -28,6 +31,7 @@ export const demoProfiles: DemoProfile[] = [
     id: "maja-demo",
     name: "Maja",
     age: 25,
+    gender: "woman",
     city: "Oslo",
     bio: "Nysgjerrig på det meste, alltid på jakt etter byens beste ramen og ganske svak for dårlige ordspill.",
     interests: ["Mat", "Reiser", "Design", "Brettspill"],
@@ -39,6 +43,7 @@ export const demoProfiles: DemoProfile[] = [
     id: "sander-demo",
     name: "Sander",
     age: 32,
+    gender: "man",
     city: "Trondheim",
     bio: "Rolig type med sans for humor, natur og hjemmelaget pizza. Setter pris på folk som er varme, ærlige og litt nerdete.",
     interests: ["Teknologi", "Løping", "Pizza", "Spill"],
@@ -50,6 +55,7 @@ export const demoProfiles: DemoProfile[] = [
     id: "amalie-demo",
     name: "Amalie",
     age: 29,
+    gender: "woman",
     city: "Stavanger",
     bio: "Liker å oppdage nye steder, lage mat til venner og få litt for mye ut av en helt vanlig tirsdag.",
     interests: ["Friluft", "Bøker", "Vinyl", "Reiser"],
