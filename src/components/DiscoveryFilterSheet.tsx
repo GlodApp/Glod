@@ -1,7 +1,6 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   Modal,
-  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -49,9 +48,6 @@ function PrecisionSlider({
   accessibilityLabel,
 }: SliderProps) {
   const [trackWidth, setTrackWidth] = useState(0);
-  const trackRef = useRef<View>(null);
-  const latestValue = useRef(value);
-  latestValue.current = value;
 
   const clamp = (next: number) => {
     const stepped = minimumValue + Math.round((next - minimumValue) / step) * step;
@@ -66,27 +62,13 @@ function PrecisionSlider({
     onValueChange(next);
   };
 
-  const responder = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderGrant: (event) => updateFromX(event.nativeEvent.locationX),
-    onPanResponderMove: (event, gesture) => {
-      // locationX is relative to the original touch target and remains stable
-      // while dragging the thumb; dx makes the control track finger movement.
-      const startX = event.nativeEvent.locationX;
-      updateFromX(startX + gesture.dx);
-    },
-    onPanResponderRelease: () => undefined,
-  // The handler reads current dimensions and callbacks through refs below.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [trackWidth, minimumValue, maximumValue, step, onValueChange]);
+
 
   const ratio = (value - minimumValue) / (maximumValue - minimumValue || 1);
   const thumbPosition = Math.max(0, Math.min(1, ratio)) * trackWidth;
 
   return (
     <View
-      ref={trackRef}
       style={styles.sliderTouchArea}
       onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
       onStartShouldSetResponder={() => true}
