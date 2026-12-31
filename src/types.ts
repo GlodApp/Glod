@@ -15,12 +15,19 @@ export type UserProfile = {
   photoUri?: string;
 };
 
+export type Coordinates = {
+  latitude: number;
+  longitude: number;
+};
+
 export type DemoProfile = {
   id: string;
   name: string;
   age: number;
   gender: "woman" | "man";
   city: string;
+  /** Approximate city-centre coordinates for distance-filter testing only. */
+  coordinates?: Coordinates;
   bio: string;
   interests: string[];
   prompt: string;
