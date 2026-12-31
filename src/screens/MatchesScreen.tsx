@@ -1,7 +1,7 @@
 import React from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing, typography } from "../theme/tokens";
-import { LocalMatch } from "../types";
+import { colors, radius, typography } from "../theme/tokens";
+import type { LocalMatch } from "../types";
 
 type Props = { matches: LocalMatch[]; onOpenChat: (matchId: string) => void };
 
