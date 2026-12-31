@@ -2,45 +2,48 @@
 
 **Ekte kjemi. Ekte mennesker.**
 
-GLØD is a Norwegian dating app for adults aged 20–45. It combines discovery and matching with a stronger focus on personality, shared interests, and meaningful conversation.
+GLØD is a Norwegian dating app concept focused on personality, curiosity and meaningful connections.
 
-## Status
+## Current milestone
 
-**0.1.0 — Foundation**
+**0.2.0 — Design foundation**
 
-This repository contains the initial Expo + React Native + TypeScript foundation.
+This milestone establishes the first reusable visual foundation and the four main navigation destinations. It is an early app foundation, not a production dating service yet.
 
-## Product principles
+### App structure
 
-- Personality and compatibility matter more than endless swiping.
-- Warm, adult, accessible visual design.
-- Privacy, consent, and user control by default.
-- No fake production data or non-functional controls.
-- Secure backend integration; privileged secrets never ship in the app.
-- Small, reviewable changes with documentation and tests.
+- `App.tsx` — application shell and navigation state
+- `src/theme/tokens.ts` — shared color, spacing, radius and typography tokens
+- `src/components/TabBar.tsx` — accessible bottom navigation
+- `src/screens/DiscoverScreen.tsx` — discovery introduction and conversation prompt
+- `src/screens/EmptyStateScreen.tsx` — initial Matcher, Chat and Profil states
 
-## Planned navigation
+## Tech
 
-- Oppdag
-- Matcher
-- Chat
-- Profil
+- Expo SDK 54
+- React Native 0.81
+- React 19
+- TypeScript
 
 ## Local development
 
-Install a current Node.js LTS release, then:
-
-```bash
+```sh
 npm install
-npx expo start
+npm run start
+npm run typecheck
 ```
 
-Use the Expo Go app for an early device preview. Native iOS builds and simulator testing require macOS and Xcode.
+## Product principles
+
+- Personality before superficial swiping
+- Clear, respectful and safe interactions
+- Norwegian-first language and experience
+- Privacy and user control as core requirements
+
+## Not implemented yet
+
+Authentication, backend, real profiles, image storage, likes and matching, chat delivery, push notifications, verification, moderation and account deletion still need to be designed and implemented before launch.
 
 ## Security
 
-Never commit API keys, service-role keys, passwords, signing certificates, or real user data.
-
-## License
-
-Proprietary. All rights reserved.
+Never commit API keys, service-role credentials, private user data or production secrets. Backend access must use appropriately scoped policies and server-side authorization.
