@@ -32,8 +32,9 @@ type SwipeDecision = "like" | "pass";
 type Coordinates = { latitude: number; longitude: number };
 
 const initialFilters: DiscoveryFilters = {
-  ageBand: "all",
-  maxDistanceKm: null,
+  minAge: 18,
+  maxAge: 99,
+  maxDistanceKm: 250,
   interests: [],
 };
 
@@ -58,10 +59,8 @@ function distanceBetweenKm(from: Coordinates, to: Coordinates): number {
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function isWithinAgeBand(age: number, band: DiscoveryFilters["ageBand"]): boolean {
-  if (band === "all") return age >= 20 && age <= 45;
-  const [minimum, maximum] = band.split("-").map(Number);
-  return age >= minimum && (maximum === 45 ? age <= maximum : age < maximum);
+function isWithinAgeRange(age: number, filters: DiscoveryFilters): boolean {
+  return age >= filters.minAge && age <= filters.maxAge;
 }
 
 export function DiscoverScreen({
@@ -101,7 +100,7 @@ export function DiscoverScreen({
 
   const filteredProfiles = useMemo(() => {
     let result = unseenProfiles.filter((item) =>
-      isWithinAgeBand(item.age, filters.ageBand),
+      isWithinAgeRange(item.age, filters),
     );
 
     if (filters.interests.length > 0) {
@@ -110,10 +109,10 @@ export function DiscoverScreen({
       );
     }
 
-    if (filters.maxDistanceKm !== null && userCoordinates) {
+    if (userCoordinates) {
       result = result.filter((item) => {
         const distance = distances.get(item.id);
-        return distance !== undefined && distance <= filters.maxDistanceKm!;
+        return distance !== undefined && distance <= filters.maxDistanceKm;
       });
       result.sort((a, b) =>
         (distances.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
