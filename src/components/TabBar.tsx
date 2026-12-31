@@ -20,7 +20,7 @@ type Props = {
   onChange: (tab: Tab) => void;
 };
 
-const icons: Record<Tab, { active: IoniconName; inactive: keyof typeof Ionicons.glyphMap }> = {
+const icons: Record<Tab, { active: IoniconName; inactive: IoniconName }> = {
   Oppdag: { active: "compass", inactive: "compass-outline" },
   Matcher: { active: "heart", inactive: "heart-outline" },
   Chat: { active: "chatbubble-ellipses", inactive: "chatbubble-ellipses-outline" },
