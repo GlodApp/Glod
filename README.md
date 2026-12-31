@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.27.0 — Smoother profile editing**
+**0.28.0 — Discovery and conversation quality**
 
-This release improves birth-date entry so the date is edited as digits and formatted when leaving the field, avoiding punctuation changes while typing.
+This release improves discovery empty states, gives users an easy way to turn off optional location-based distance filtering, and protects conversations against duplicate and stale message sends.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -15,12 +15,12 @@ This release improves birth-date entry so the date is edited as digits and forma
 - Native iOS Liquid Glass floating tab bar on supported iOS 26+ devices, with a GLØD-styled fallback on earlier versions.
 - Local profile creation/editing with at least one required profile photo, prompts, interests, relationship intention and optional lifestyle details.
 - Add, change and remove the local profile image, with a fallback if the selected image cannot be loaded.
-- Fictional discovery profiles with age, distance and shared-interest filters, gallery navigation and daily pick.
+- Fictional discovery profiles with age, optional location-based distance and shared-interest filters, gallery navigation and daily pick. Location can be switched off again at any time.
 - Local demo matches, message-only search within existing conversations, messages and reactions. There is no global user search or public people directory.
 - Local pause and block controls. Reporting a profile also hides it from discovery and removes its local match/conversation; reports are not sent to a moderation team.
 - Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
-## Everyday quality-of-life improvements in 0.27.0
+## Everyday quality-of-life improvements in 0.28.0
 
 - Inbox search is limited to message text inside conversations that already exist. Names, cities and profile biographies are not searchable, and the app has no global user search.
 - Relative activity labels in the inbox refresh once per minute while the screen remains open.
@@ -28,6 +28,9 @@ This release improves birth-date entry so the date is edited as digits and forma
 - Existing saved profiles without a usable photo are routed back to profile completion before the rest of the app can be used.
 - Empty or whitespace-only photo URIs are treated as missing during storage normalization, so legacy data cannot bypass the profile-photo requirement.
 - Birth dates can be typed as eight digits without auto-inserted dots moving the cursor; GLØD adds the DD.MM.YYYY formatting when the field loses focus and saves a normalized date.
+- Discovery now distinguishes between an exhausted deck, profiles hidden by active filters, and no profiles eligible for the current preferences. It no longer offers a pointless deck restart when every available profile is hidden or excluded.
+- Optional location access can be disabled from the filter sheet. Turning it off clears the in-memory coordinates and restores the distance filter to its neutral maximum; concurrent location requests are guarded and returned coordinates are validated.
+- The chat composer ignores a rapid duplicate submission of the same message. Local message writes are capped at 1,000 characters and are skipped if the conversation no longer exists.
 - Conversation view follows new content only while the reader is near the bottom; scrolling up to read older messages no longer gets interrupted by automatic jumps.
 - Sending a message and focusing the composer still scrolls to the newest message.
 - Profile photo editor supports removing a selected picture and shows a recoverable placeholder if the image URI is unavailable.
@@ -93,7 +96,7 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.27.0
+## GLØD 0.28.0
 
-- Version bumped to 0.27.0; iOS build number 27.
-- Includes smoother birth-date editing, required photo enforcement for new and existing profiles, safe local reporting behavior, restricted inbox message search, chat improvements and stronger local data normalization.
+- Version bumped to 0.28.0; iOS build number 28.
+- Includes clearer discovery empty states, an explicit location opt-out, protected message sending, smoother birth-date editing, required profile photos and safer local reporting.
