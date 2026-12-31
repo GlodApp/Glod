@@ -16,7 +16,7 @@ This milestone expands the iPhone prototype with opt-in distance filtering, rich
 - Select a profile image from the device photo library and edit the profile later.
 - Browse fictional demo profiles filtered by gender preference.
 - Swipe right to like and left to pass, with animated feedback and matching action buttons.
-- Filter discovery by age band, distance radius (10, 25, 50, 100 or 250 km) and shared interests.
+- Filter discovery by non-overlapping age bands, distance radius (10, 25, 50, 100 or 250 km) and shared interests.
 - Request foreground location only when choosing to enable distance filtering. The location is used in memory for the current app session and is not saved to the local profile.
 - Show approximate distances from the device to fictional profiles whose coordinates represent city centres, not exact people or addresses.
 - Open Matcher as a visual gallery. Tap a match to see a profile detail sheet, interests and prompt answer before choosing to start a conversation.
