@@ -176,11 +176,14 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   return (
     <KeyboardAvoidingView
       style={styles.root}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" && mode === "edit" ? 62 : 0}
     >
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+        automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.introBlock}>
@@ -342,7 +345,7 @@ const styles = StyleSheet.create({
   photoPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center", gap: 7 },
   photoText: { color: colors.cream, fontSize: 13, fontWeight: "600" },
   photoHint: { color: colors.subtle, fontSize: 10 },
-  photoBadge: { position: "absolute", right: 11, bottom: 11, backgroundColor: "#11100FDD", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 },
+  photoBadge: { position: "absolute", right: 11, bottom: 11, backgroundColor: "#100E12EE", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 },
   photoBadgeText: { color: colors.cream, fontSize: 8, fontWeight: "800", letterSpacing: 1.1 },
   section: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 19, marginBottom: 22 },
   sectionTitle: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 1.6, marginBottom: 17 },
@@ -351,13 +354,13 @@ const styles = StyleSheet.create({
   birthDateField: { flex: 1.1 },
   cityField: { flex: 1 },
   label: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.25, marginBottom: 8 },
-  input: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.cream, paddingHorizontal: 15, paddingVertical: 13, fontSize: 14 },
+  input: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceRaised, color: colors.cream, paddingHorizontal: 15, paddingVertical: 13, fontSize: 14 },
   helper: { color: colors.subtle, fontSize: 10, lineHeight: 15, marginTop: -7, marginBottom: 7 },
   optionsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
   option: { minHeight: 39, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 6 },
   optionSelected: { backgroundColor: colors.terracotta, borderColor: colors.terracotta },
   optionText: { color: colors.muted, fontSize: 11, fontWeight: "600" },
-  optionTextSelected: { color: "#1A100D", fontWeight: "800" },
+  optionTextSelected: { color: colors.ink, fontWeight: "800" },
   preferenceLabel: { marginTop: 5 },
   multiline: { minHeight: 112, paddingTop: 14, lineHeight: 21 },
   counter: { color: colors.subtle, fontSize: 10, textAlign: "right", marginTop: 5 },
