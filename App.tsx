@@ -68,6 +68,12 @@ function AppContent() {
     setActiveTab("Chat");
   };
 
+  const resetDemo = () => {
+    store.resetDemo();
+    setSelectedMatchId(null);
+    setMatchNotice(null);
+  };
+
   const resetEverything = () => {
     store.resetEverything();
     setActiveTab("Oppdag");
@@ -156,7 +162,7 @@ function AppContent() {
               discoveryPaused={store.data.discoveryPaused ?? false}
               onToggleDiscoveryPaused={() => store.setDiscoveryPaused(!(store.data.discoveryPaused ?? false))}
               onSave={store.saveProfile}
-              onResetDemo={store.resetDemo}
+              onResetDemo={resetDemo}
               onResetEverything={resetEverything}
             />
           ) : null}
