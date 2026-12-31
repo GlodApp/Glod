@@ -11,6 +11,8 @@ export type UserProfile = {
   city: string;
   bio: string;
   interests: string[];
+  /** Optional for compatibility with profiles saved before prompt selection was added. */
+  promptQuestion?: string;
   promptAnswer: string;
   photoUri?: string;
 };
