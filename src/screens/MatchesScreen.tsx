@@ -37,7 +37,7 @@ export function MatchesScreen({ matches, onOpenChat }: Props) {
             >
               <View style={styles.avatarWrap}>
                 <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={64} />
-                <View style={styles.matchDot} />
+                <View style={styles.matchDot}><Ionicons name="heart" size={8} color={colors.ink} /></View>
               </View>
               <View style={styles.matchText}>
                 <View style={styles.nameRow}>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   list: { gap: 10 },
   matchRow: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 21, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 13 },
   avatarWrap: { position: "relative" },
-  matchDot: { position: "absolute", right: -1, bottom: -1, width: 15, height: 15, borderRadius: 8, backgroundColor: colors.like, borderWidth: 2, borderColor: colors.surface },
+  matchDot: { position: "absolute", right: -1, bottom: -1, width: 15, height: 15, borderRadius: 8, backgroundColor: colors.terracotta, borderWidth: 2, borderColor: colors.surface, alignItems: "center", justifyContent: "center" },
   matchText: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   name: { color: colors.cream, fontSize: 14, fontWeight: "800" },
