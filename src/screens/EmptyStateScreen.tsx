@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Tab } from "../components/TabBar";
+import type { Tab } from "../components/TabBar";
 import { colors, spacing, typography } from "../theme/tokens";
 
 type Props = { tab: Exclude<Tab, "Oppdag"> };
