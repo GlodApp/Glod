@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { colors, radius, spacing } from "../theme/tokens";
+import { colors, radius } from "../theme/tokens";
 import type { Gender, LookingFor, UserProfile } from "../types";
 
 type Props = {
@@ -74,10 +74,6 @@ function getAgeFromBirthDate(value: string): number | null {
     (today.getMonth() === month - 1 && today.getDate() >= day);
   if (!birthdayHasPassed) age -= 1;
   return age;
-}
-
-function genderLabel(value?: Gender) {
-  return genderOptions.find((option) => option.value === value)?.label ?? "";
 }
 
 export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Props) {
