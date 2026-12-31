@@ -11,7 +11,6 @@ import {
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { colors, radius, typography } from "../theme/tokens";
 import type { LocalMatch } from "../types";
-import { ProfileAvatar } from "../components/ProfileAvatar";
 
 type Props = {
   matches: LocalMatch[];
@@ -113,7 +112,7 @@ export function MatchesScreen({ matches, onOpenChat }: Props) {
                           <Text key={interest} style={styles.interest}>{interest}</Text>
                         ))}
                       </View>
-                      <Ionicons name="arrow-up-right" size={16} color={colors.lilac} />
+                      <Ionicons name="arrow-up-right-box" size={16} color={colors.lilac} />
                     </View>
                   </Pressable>
                 );
@@ -217,7 +216,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   matchCard: { width: "48.3%", borderRadius: 20, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   photoWrap: { height: 205, position: "relative", justifyContent: "flex-end", backgroundColor: colors.surfaceRaised },
-  photo: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  photo: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   photoFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
   fallbackInitial: { color: colors.terracotta, fontSize: 60, fontWeight: "900" },
   photoShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(9,7,10,0.28)" },
