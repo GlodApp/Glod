@@ -22,6 +22,7 @@ import {
 type Props = {
   profiles: DemoProfile[];
   seenProfileIds: string[];
+  isPaused: boolean;
   notice: string | null;
   onPass: (profile: DemoProfile) => void;
   onLike: (profile: DemoProfile) => void;
@@ -66,6 +67,7 @@ function isWithinAgeRange(age: number, filters: DiscoveryFilters): boolean {
 export function DiscoverScreen({
   profiles,
   seenProfileIds,
+  isPaused,
   notice,
   onPass,
   onLike,
@@ -233,6 +235,16 @@ export function DiscoverScreen({
     setFilters(initialFilters);
     setLocationError(null);
   };
+
+  if (isPaused) {
+    return (
+      <View style={styles.finished}>
+        <View style={styles.finishedIcon}><Ionicons name="eye-off-outline" size={33} color={colors.lilac} /></View>
+        <Text style={styles.finishedTitle}>Profilen er satt på pause.</Text>
+        <Text style={styles.finishedBody}>Du vises ikke i Oppdag i denne lokale testappen. Du kan når som helst slå profilen på igjen under Profil.</Text>
+      </View>
+    );
+  }
 
   if (!profile) {
     const filteredOutAll = unseenProfiles.length > 0;
