@@ -162,30 +162,36 @@ function cleanDemoProfile(value: unknown): DemoProfile | null {
     !isString(value.id) ||
     !isString(value.name) ||
     !isFiniteNumber(value.age) ||
+    value.age < 18 ||
     (value.gender !== "woman" && value.gender !== "man") ||
     !isString(value.city) ||
     !isString(value.bio) ||
     !Array.isArray(value.interests) ||
     !isString(value.prompt) ||
     !isString(value.promptAnswer) ||
-    !isString(value.imageUrl)
+    !isString(value.imageUrl) ||
+    !value.imageUrl.trim()
   ) return null;
 
+  const imageUrl = value.imageUrl.trim();
   const profile: DemoProfile = {
     id: value.id,
-    name: value.name,
+    name: value.name.trim(),
     age: value.age,
     gender: value.gender,
-    city: value.city,
-    bio: value.bio,
-    interests: stringArray(value.interests),
-    prompt: value.prompt,
-    promptAnswer: value.promptAnswer,
-    imageUrl: value.imageUrl,
+    city: value.city.trim(),
+    bio: value.bio.trim(),
+    interests: interestArray(value.interests),
+    prompt: value.prompt.trim(),
+    promptAnswer: value.promptAnswer.trim(),
+    imageUrl,
   };
 
   if (Array.isArray(value.imageUrls)) {
-    profile.imageUrls = value.imageUrls.filter(isString);
+    const gallery = value.imageUrls
+      .filter((uri): uri is string => isString(uri) && uri.trim().length > 0)
+      .map((uri) => uri.trim());
+    profile.imageUrls = [...new Set([imageUrl, ...gallery])];
   }
   if (
     isRecord(value.coordinates) &&
@@ -209,13 +215,15 @@ function cleanMessage(value: unknown): ChatMessage | null {
   if (
     !isString(value.id) ||
     !isString(value.text) ||
+    !value.text.trim() ||
     (value.sender !== "me" && value.sender !== "them") ||
-    !isFiniteNumber(value.createdAt)
+    !isFiniteNumber(value.createdAt) ||
+    value.createdAt < 0
   ) return null;
 
   return {
     id: value.id,
-    text: value.text,
+    text: value.text.trim().slice(0, 1000),
     sender: value.sender,
     createdAt: value.createdAt,
     reactions: stringArray(value.reactions),
@@ -223,7 +231,7 @@ function cleanMessage(value: unknown): ChatMessage | null {
 }
 
 function cleanMatch(value: unknown): LocalMatch | null {
-  if (!isRecord(value) || !isString(value.id) || !isFiniteNumber(value.matchedAt)) {
+  if (!isRecord(value) || !isString(value.id) || !isFiniteNumber(value.matchedAt) || value.matchedAt < 0) {
     return null;
   }
   const profile = cleanDemoProfile(value.profile);
