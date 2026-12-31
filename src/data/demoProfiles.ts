@@ -1,4 +1,4 @@
-import { DemoProfile } from "../types";
+import type { DemoProfile } from "../types";
 
 // These are fictional demo accounts. They never represent real GLØD members.
 export const demoProfiles: DemoProfile[] = [
