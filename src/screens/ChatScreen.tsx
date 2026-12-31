@@ -125,9 +125,6 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
           <Text style={styles.conversationName}>{match.profile.name}</Text>
           <Text style={styles.demoLabel}>DEMO</Text>
         </View>
-        <Pressable style={styles.moreButton} accessibilityRole="button" accessibilityLabel="Samtaleinformasjon">
-          <Ionicons name="ellipsis-horizontal" size={20} color={colors.muted} />
-        </Pressable>
       </View>
 
       <ScrollView
@@ -210,7 +207,6 @@ const styles = StyleSheet.create({
   conversationPerson: { flex: 1 },
   conversationName: { color: colors.cream, fontSize: 14, fontWeight: "800" },
   demoLabel: { color: colors.terracotta, fontSize: 8, fontWeight: "900", letterSpacing: 1.1, marginTop: 3 },
-  moreButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
   messages: { flex: 1, minHeight: 0 },
   messageContent: { paddingTop: 19, paddingBottom: 22, gap: 10, flexGrow: 1 },
   profileIntro: { alignItems: "center", paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
