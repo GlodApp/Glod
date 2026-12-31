@@ -35,6 +35,14 @@ const preferenceOptions: { value: LookingFor; label: string }[] = [
   { value: "men", label: "Menn" },
 ];
 
+const profilePrompts = [
+  "En liten ting som alltid gjør dagen bedre",
+  "Min perfekte fridag",
+  "Jeg faller litt ekstra for",
+  "En ting jeg gjerne vil oppleve",
+  "Den beste måten å bli kjent med meg på",
+];
+
 function formatBirthDateInput(value: string) {
   const digits = Array.from(value)
     .filter((character) => character >= "0" && character <= "9")
@@ -84,6 +92,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   const [city, setCity] = useState(initialProfile?.city ?? "");
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
   const [interests, setInterests] = useState(initialProfile?.interests.join(", ") ?? "");
+  const [promptQuestion, setPromptQuestion] = useState(initialProfile?.promptQuestion ?? profilePrompts[0]);
   const [promptAnswer, setPromptAnswer] = useState(initialProfile?.promptAnswer ?? "");
   const [photoUri, setPhotoUri] = useState(initialProfile?.photoUri);
   const [isPicking, setIsPicking] = useState(false);
@@ -168,6 +177,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
       city: cleanCity,
       bio: cleanBio,
       interests: interests.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 8),
+      promptQuestion,
       promptAnswer: promptAnswer.trim(),
       photoUri,
     });
@@ -311,8 +321,25 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
             <Text style={styles.helper}>Skill interessene med komma.</Text>
           </View>
           <View style={styles.field}>
-            <Text style={styles.label}>ET SPØRSMÅL Å SVARE PÅ</Text>
-            <Text style={styles.question}>Hva er en helt vanlig ting som gjør dagen din litt bedre?</Text>
+            <Text style={styles.label}>VELG ET SPØRSMÅL</Text>
+            <View style={styles.promptOptions}>
+              {profilePrompts.map((question) => {
+                const selected = promptQuestion === question;
+                return (
+                  <Pressable
+                    key={question}
+                    onPress={() => setPromptQuestion(question)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    style={[styles.promptOption, selected && styles.promptOptionSelected]}
+                  >
+                    <Text style={[styles.promptOptionText, selected && styles.promptOptionTextSelected]}>{question}</Text>
+                    {selected ? <Ionicons name="checkmark-circle" size={15} color={colors.ink} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.question}>{promptQuestion}</Text>
             <TextInput value={promptAnswer} onChangeText={setPromptAnswer} placeholder="Skriv svaret ditt…" placeholderTextColor={colors.subtle} style={[styles.input, styles.answer]} multiline maxLength={180} />
           </View>
         </View>
@@ -363,6 +390,11 @@ const styles = StyleSheet.create({
   preferenceLabel: { marginTop: 5 },
   multiline: { minHeight: 112, paddingTop: 14, lineHeight: 21 },
   counter: { color: colors.subtle, fontSize: 10, textAlign: "right", marginTop: 5 },
+  promptOptions: { gap: 7, marginBottom: 13 },
+  promptOption: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, paddingHorizontal: 11, paddingVertical: 9 },
+  promptOptionSelected: { borderColor: colors.terracotta, backgroundColor: colors.terracottaSoft },
+  promptOptionText: { flex: 1, color: colors.muted, fontSize: 10, lineHeight: 15, fontWeight: "600" },
+  promptOptionTextSelected: { color: colors.cream, fontWeight: "800" },
   question: { color: colors.cream, fontSize: 13, lineHeight: 19, marginBottom: 9 },
   answer: { minHeight: 76, textAlignVertical: "top", lineHeight: 20 },
   primaryButton: { minHeight: 56, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 2 },
