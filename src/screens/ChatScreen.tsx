@@ -51,9 +51,13 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, on
     return [...matches]
       .filter((match) => {
         if (!query) return true;
-        const lastMessage = match.messages[match.messages.length - 1]?.text ?? "";
-        return match.profile.name.toLocaleLowerCase("nb-NO").includes(query) ||
-          lastMessage.toLocaleLowerCase("nb-NO").includes(query);
+        const searchableText = [
+          match.profile.name,
+          match.profile.city,
+          match.profile.bio,
+          ...match.messages.map((message) => message.text),
+        ].join(" ").toLocaleLowerCase("nb-NO");
+        return searchableText.includes(query);
       })
       .sort((a, b) => getLastActivity(b) - getLastActivity(a));
   }, [matches, search]);
@@ -161,15 +165,18 @@ type ConversationProps = {
 function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
   const [message, setMessage] = useState("");
   const scrollRef = useRef<FlatList<ChatMessage> | null>(null);
+  const shouldAutoScroll = useRef(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 140);
+    shouldAutoScroll.current = true;
+    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 140);
     return () => clearTimeout(timer);
-  }, [match.messages.length]);
+  }, [match.id]);
 
   const submit = () => {
     const clean = message.trim();
     if (!clean) return;
+    shouldAutoScroll.current = true;
     onSend(clean);
     setMessage("");
     requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
@@ -212,7 +219,17 @@ function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
-        onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+        onScroll={(event) => {
+          const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+          const distanceFromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
+          shouldAutoScroll.current = distanceFromBottom <= 120;
+        }}
+        scrollEventThrottle={16}
+        onContentSizeChange={() => {
+          if (shouldAutoScroll.current) {
+            scrollRef.current?.scrollToEnd({ animated: true });
+          }
+        }}
         ListHeaderComponent={
           <View style={styles.matchDivider}>
             <View style={styles.dateLine} />
@@ -250,7 +267,10 @@ function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
           maxLength={1000}
           textAlignVertical="center"
           blurOnSubmit={false}
-          onFocus={() => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }))}
+          onFocus={() => {
+            shouldAutoScroll.current = true;
+            requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
+          }}
           accessibilityLabel="Skriv en melding"
         />
         <Pressable
