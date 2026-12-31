@@ -148,6 +148,7 @@ export function useGlodStore() {
     setData((current) => ({
       ...current,
       reportedProfileIds: [...new Set([...(current.reportedProfileIds ?? []), profileId])],
+      matches: current.matches.filter((match) => match.id !== profileId),
     }));
   }, []);
 
