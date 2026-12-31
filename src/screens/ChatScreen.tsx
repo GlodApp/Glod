@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { colors, radius, typography } from "../theme/tokens";
+import { colors, typography } from "../theme/tokens";
 import { ProfileAvatar } from "../components/ProfileAvatar";
 import type { LocalMatch } from "../types";
 
@@ -113,7 +113,7 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
         </View>
       ) : (
         <View style={styles.list}>
-          {orderedMatches.map((match, index) => {
+          {orderedMatches.map((match) => {
             const lastMessage = match.messages[match.messages.length - 1];
             return (
               <Pressable
@@ -136,7 +136,6 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={17} color={colors.subtle} />
-                {index < orderedMatches.length - 1 ? null : null}
               </Pressable>
             );
           })}
