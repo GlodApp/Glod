@@ -2,14 +2,14 @@
   "expo": {
     "name": "GLØD",
     "slug": "glod-ios",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "glod",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "no.glodapp.ios",
-      "buildNumber": "6"
+      "buildNumber": "7"
     },
     "plugins": [
       [
@@ -18,6 +18,12 @@
           "photosPermission": "GLØD trenger tilgang til bilder du selv velger til profilen din.",
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GLØD bruker posisjonen din for å vise omtrentlig avstand til fiktive testprofiler mens du bruker appen."
         }
       ]
     ]
