@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -37,6 +37,11 @@ const preferenceLabels: Record<LookingFor, string> = {
 
 export function ProfileScreen({ profile, matchCount, discoveryPaused, onToggleDiscoveryPaused, onSave, onResetDemo, onResetEverything }: Props) {
   const [editing, setEditing] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
+
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [profile.photoUri]);
 
   if (editing) {
     return (
@@ -91,8 +96,13 @@ export function ProfileScreen({ profile, matchCount, discoveryPaused, onToggleDi
 
       <View style={styles.profileCard}>
         <View style={styles.profileHero}>
-          {profile.photoUri ? (
-            <Image source={{ uri: profile.photoUri }} style={styles.photo} />
+          {profile.photoUri && !photoFailed ? (
+            <Image
+              source={{ uri: profile.photoUri }}
+              style={styles.photo}
+              onError={() => setPhotoFailed(true)}
+              accessibilityLabel={`Profilbilde av ${profile.name}`}
+            />
           ) : (
             <View style={styles.photoFallback}>
               <Text style={styles.initial}>{profile.name.slice(0, 1).toUpperCase()}</Text>
