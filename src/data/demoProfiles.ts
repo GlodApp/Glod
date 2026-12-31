@@ -16,6 +16,7 @@ export const demoProfiles: DemoProfile[] = [
     prompt: "En liten ting som alltid gjør dagen bedre",
     promptAnswer: "Når noen sender en sang fordi de tenkte på meg.",
     imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&h=1200&fit=crop&crop=faces",
+    imageUrls: ["https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&h=1200&fit=crop&crop=faces", "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&h=1200&fit=crop&crop=faces", "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&h=1200&fit=crop&crop=faces"],
   },
   {
     id: "elias-demo",
@@ -29,6 +30,7 @@ export const demoProfiles: DemoProfile[] = [
     prompt: "Jeg blir alltid glad av",
     promptAnswer: "En god konsert og en enda bedre samtale etterpå.",
     imageUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&h=1200&fit=crop&crop=faces",
+    imageUrls: ["https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&h=1200&fit=crop&crop=faces", "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=900&h=1200&fit=crop&crop=faces"],
   },
   {
     id: "maja-demo",
@@ -42,6 +44,7 @@ export const demoProfiles: DemoProfile[] = [
     prompt: "Min ideelle søndag",
     promptAnswer: "Lang frokost, en tur ut og ingen planer som haster.",
     imageUrl: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900&h=1200&fit=crop&crop=faces",
+    imageUrls: ["https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900&h=1200&fit=crop&crop=faces", "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&h=1200&fit=crop&crop=faces"],
   },
   {
     id: "sander-demo",
@@ -55,6 +58,7 @@ export const demoProfiles: DemoProfile[] = [
     prompt: "Noe jeg gjerne vil lære",
     promptAnswer: "Å lage skikkelig god pasta fra bunnen av.",
     imageUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=900&h=1200&fit=crop&crop=faces",
+    imageUrls: ["https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=900&h=1200&fit=crop&crop=faces", "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900&h=1200&fit=crop&crop=faces"],
   },
   {
     id: "amalie-demo",
@@ -68,5 +72,6 @@ export const demoProfiles: DemoProfile[] = [
     prompt: "En ting jeg aldri blir lei av",
     promptAnswer: "Å våkne et nytt sted og ha en hel dag å utforske.",
     imageUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&h=1200&fit=crop&crop=faces",
+    imageUrls: ["https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&h=1200&fit=crop&crop=faces", "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&h=1200&fit=crop&crop=faces"],
   },
 ];
