@@ -72,6 +72,7 @@ export function DiscoverScreen({
   onRestart,
 }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [filters, setFilters] = useState<DiscoveryFilters>(initialFilters);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
@@ -131,6 +132,7 @@ export function DiscoverScreen({
 
   useEffect(() => {
     setImageFailed(false);
+    setActivePhotoIndex(0);
     swipeLocked.current = false;
     swipePosition.setValue({ x: 0, y: 0 });
   }, [profile?.id, swipePosition]);
@@ -282,6 +284,11 @@ export function DiscoverScreen({
     );
   }
 
+  const galleryImages = profile.imageUrls?.length ? profile.imageUrls : [profile.imageUrl];
+  const activeImageUri = galleryImages[Math.min(activePhotoIndex, galleryImages.length - 1)];
+  const showPreviousPhoto = () => setActivePhotoIndex((current) => Math.max(0, current - 1));
+  const showNextPhoto = () => setActivePhotoIndex((current) => Math.min(galleryImages.length - 1, current + 1));
+
   const distanceLabel = distances.has(profile.id)
     ? `${Math.max(1, Math.round(distances.get(profile.id) ?? 0))} km unna`
     : null;
@@ -342,7 +349,7 @@ export function DiscoverScreen({
       >
         {!imageFailed ? (
           <Image
-            source={{ uri: profile.imageUrl }}
+            source={{ uri: activeImageUri }}
             style={styles.cover}
             resizeMode="cover"
             onError={() => setImageFailed(true)}
@@ -353,6 +360,24 @@ export function DiscoverScreen({
           </View>
         )}
         <View style={styles.imageShade} />
+        {galleryImages.length > 1 ? (
+          <>
+            <View style={styles.photoProgress} pointerEvents="none">
+              {galleryImages.map((uri, index) => (
+                <View key={index} style={[styles.photoProgressTrack, index === activePhotoIndex && styles.photoProgressActive]} />
+              ))}
+            </View>
+            <View style={styles.photoNavigation}>
+              <Pressable onPress={showPreviousPhoto} disabled={activePhotoIndex === 0} style={styles.photoTapZone} accessibilityRole="button" accessibilityLabel="Forrige bilde">
+                <View style={styles.photoArrow}><Ionicons name="chevron-back" size={18} color={colors.cream} /></View>
+              </Pressable>
+              <Pressable onPress={showNextPhoto} disabled={activePhotoIndex === galleryImages.length - 1} style={[styles.photoTapZone, styles.photoTapRight]} accessibilityRole="button" accessibilityLabel="Neste bilde">
+                <View style={styles.photoArrow}><Ionicons name="chevron-forward" size={18} color={colors.cream} /></View>
+              </Pressable>
+            </View>
+            <View style={styles.photoCount}><Text style={styles.photoCountText}>{activePhotoIndex + 1} / {galleryImages.length}</Text></View>
+          </>
+        ) : null}
         <View style={styles.cardTopRow}>
           <View style={styles.demoTag}>
             <View style={styles.demoDot} />
@@ -465,6 +490,15 @@ const styles = StyleSheet.create({
   imageFallback: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceRaised },
   fallbackInitial: { color: colors.terracotta, fontSize: 104, fontWeight: "800" },
   imageShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(12,9,12,0.13)" },
+  photoProgress: { position: "absolute", top: 9, left: 10, right: 10, zIndex: 4, flexDirection: "row", gap: 4 },
+  photoProgressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: "rgba(255,246,238,0.42)" },
+  photoProgressActive: { backgroundColor: colors.cream },
+  photoNavigation: { ...StyleSheet.absoluteFillObject, zIndex: 3, flexDirection: "row" },
+  photoTapZone: { width: "50%", justifyContent: "center", alignItems: "flex-start", paddingLeft: 9 },
+  photoTapRight: { alignItems: "flex-end", paddingLeft: 0, paddingRight: 9 },
+  photoArrow: { width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(17,14,18,0.42)", alignItems: "center", justifyContent: "center" },
+  photoCount: { position: "absolute", bottom: 151, right: 13, zIndex: 4, backgroundColor: "rgba(17,14,18,0.58)", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
+  photoCountText: { color: colors.cream, fontSize: 8, fontWeight: "800" },
   cardTopRow: { position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   cardTopRight: { flexDirection: "row", alignItems: "center", gap: 6 },
   demoTag: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 30, backgroundColor: "rgba(17,14,18,0.78)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)" },
