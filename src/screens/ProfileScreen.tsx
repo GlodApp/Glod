@@ -78,14 +78,6 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.headingRow}>
         <Text style={styles.title}>Profil</Text>
-        <Pressable
-          onPress={() => setEditing(true)}
-          style={({ pressed }) => [styles.editIconButton, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Rediger profil"
-        >
-          <Ionicons name="create-outline" size={21} color={colors.cream} />
-        </Pressable>
       </View>
 
       <View style={styles.profileCard}>
@@ -190,7 +182,6 @@ const styles = StyleSheet.create({
   content: { paddingTop: 20, paddingBottom: 28 },
   headingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
   title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.6 },
-  editIconButton: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
   profileCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, padding: 17 },
   profileHero: { flexDirection: "row", alignItems: "center", gap: 15 },
   photo: { width: 104, height: 116, borderRadius: 22, backgroundColor: colors.surfaceRaised },
