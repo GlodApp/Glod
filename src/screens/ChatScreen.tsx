@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import {
+  FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
-  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { colors, typography } from "../theme/tokens";
 import { ProfileAvatar } from "../components/ProfileAvatar";
-import type { LocalMatch } from "../types";
+import type { ChatMessage, LocalMatch } from "../types";
 
 type Props = {
   matches: LocalMatch[];
@@ -22,6 +22,9 @@ type Props = {
   onSend: (matchId: string, text: string) => void;
   onReact: (matchId: string, messageId: string, reaction: string) => void;
 };
+
+const activityDateFormatter = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short" });
+const messageTimeFormatter = new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit" });
 
 function getLastActivity(match: LocalMatch): number {
   return match.messages[match.messages.length - 1]?.createdAt ?? match.matchedAt;
@@ -32,7 +35,7 @@ function formatActivity(timestamp: number): string {
   if (elapsed < 60_000) return "Nå";
   if (elapsed < 3_600_000) return `${Math.floor(elapsed / 60_000)} min`;
   if (elapsed < 86_400_000) return `${Math.floor(elapsed / 3_600_000)} t`;
-  return new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short" }).format(timestamp);
+  return activityDateFormatter.format(timestamp);
 }
 
 export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, onReact }: Props) {
@@ -157,7 +160,7 @@ type ConversationProps = {
 
 function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
   const [message, setMessage] = useState("");
-  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const scrollRef = useRef<FlatList<ChatMessage> | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 140);
@@ -197,34 +200,44 @@ function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
         </View>
       </View>
 
-      <ScrollView
+      <FlatList
         ref={scrollRef}
         style={styles.messages}
         contentContainerStyle={styles.messageContent}
+        data={match.messages}
+        keyExtractor={(item) => item.id}
+        initialNumToRender={16}
+        maxToRenderPerBatch={10}
+        windowSize={7}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
+        maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
         onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
-      >
-        <View style={styles.matchDivider}>
-          <View style={styles.dateLine} />
-          <Text style={styles.dateLabel}>MATCHET MED {match.profile.name.toLocaleUpperCase("nb-NO")}</Text>
-          <View style={styles.dateLine} />
-        </View>
-        {match.messages.map((item) => {
+        ListHeaderComponent={
+          <View style={styles.matchDivider}>
+            <View style={styles.dateLine} />
+            <Text style={styles.dateLabel}>MATCHET MED {match.profile.name.toLocaleUpperCase("nb-NO")}</Text>
+            <View style={styles.dateLine} />
+          </View>
+        }
+        ListEmptyComponent={
+          <Text style={styles.emptyConversation}>Her kan den første meldingen sendes.</Text>
+        }
+        renderItem={({ item }) => {
           const liked = item.reactions?.includes("❤️") ?? false;
           return (
-            <View key={item.id} style={[styles.messageGroup, item.sender === "me" ? styles.myMessageGroup : styles.theirMessageGroup]}>
+            <View style={[styles.messageGroup, item.sender === "me" ? styles.myMessageGroup : styles.theirMessageGroup]}>
               <View style={[styles.bubble, item.sender === "me" ? styles.myBubble : styles.theirBubble]}>
                 <Text style={[styles.bubbleText, item.sender === "me" && styles.myBubbleText]}>{item.text}</Text>
-                <Text style={[styles.messageTime, item.sender === "me" && styles.myMessageTime]}>{new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit" }).format(item.createdAt)}</Text>
+                <Text style={[styles.messageTime, item.sender === "me" && styles.myMessageTime]}>{messageTimeFormatter.format(item.createdAt)}</Text>
               </View>
               <Pressable onPress={() => onReact(item.id, "❤️")} style={[styles.reactionButton, liked && styles.reactionButtonActive]} accessibilityRole="button" accessibilityLabel={liked ? "Fjern hjertereaksjon" : "Reager med hjerte"}>
                 <Text style={styles.reactionText}>{liked ? "❤️ 1" : "♡"}</Text>
               </Pressable>
             </View>
           );
-        })}
-      </ScrollView>
+        }}
+      />
 
       <View style={styles.composer}>
         <TextInput
@@ -296,6 +309,7 @@ const styles = StyleSheet.create({
   matchDivider: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 7 },
   dateLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   dateLabel: { color: colors.subtle, fontSize: 7, fontWeight: "900", letterSpacing: 0.7 },
+  emptyConversation: { color: colors.muted, fontSize: 12, lineHeight: 19, textAlign: "center", paddingVertical: 28 },
   messageGroup: { maxWidth: "84%", gap: 3 },
   myMessageGroup: { alignSelf: "flex-end", alignItems: "flex-end" },
   theirMessageGroup: { alignSelf: "flex-start", alignItems: "flex-start" },
