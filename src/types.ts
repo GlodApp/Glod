@@ -1,8 +1,13 @@
+export type Gender = "woman" | "man" | "nonBinary" | "preferNotToSay";
+export type LookingFor = "women" | "men";
+
 export type UserProfile = {
   name: string;
-  /** Birth date entered as DD.MM.YYYY. Optional only for compatibility with older local test profiles. */
+  /** Birth date entered as DD.MM.YYYY. Optional for compatibility with older local profiles. */
   birthDate?: string;
   age: number;
+  gender?: Gender;
+  lookingFor?: LookingFor[];
   city: string;
   bio: string;
   interests: string[];
@@ -14,6 +19,7 @@ export type DemoProfile = {
   id: string;
   name: string;
   age: number;
+  gender: "woman" | "man";
   city: string;
   bio: string;
   interests: string[];
