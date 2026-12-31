@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { colors, radius, spacing, typography } from "../theme/tokens";
+import { colors, radius, typography } from "../theme/tokens";
 import type { LocalMatch } from "../types";
 
 type Props = {
