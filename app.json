@@ -15,7 +15,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "GLØD trenger tilgang til bilder du selv velger til profilen din."
+          "photosPermission": "GLØD trenger tilgang til bilder du selv velger til profilen din.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ]
