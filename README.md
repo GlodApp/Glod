@@ -6,7 +6,7 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.4.0 — Native iPhone UI refinement**
+**0.5.0 — Swipe discovery and profile preferences**
 
 This milestone is designed for hands-on testing on an iPhone. It includes local profile creation, profile editing, photo selection, demo discovery, simulated matches and a local demo chat.
 
@@ -14,14 +14,17 @@ This milestone is designed for hands-on testing on an iPhone. It includes local 
 
 ## Features in this build
 
-- Create a local test profile with name, date of birth (DD.MM.YYYY), city, bio, interests and a prompt answer. Age is calculated automatically from the date of birth.
+- Create a local test profile with name, date of birth (DD.MM.YYYY), gender identity, discovery preferences, city, bio, interests and a prompt answer. Age is calculated automatically from the date of birth.
 - Select a profile image from the device photo library.
 - Edit the profile later.
-- Browse five fictional demo profiles and pass or like them.
+- Browse fictional demo profiles filtered by the selected gender preferences.
+- Swipe right to like and left to pass, or use the visible action buttons.
+- Select men, women or both as discovery preferences.
 - Create deterministic demo matches so the full flow can be tested.
 - Open a local conversation and send messages that persist on the device.
 - Reset demo matches or delete the local test profile.
-- Dark GLØD visual system with cream typography, terracotta accents and native-style tab icons.
+- Refined dark GLØD visual system with cream typography, terracotta accents and native-style navigation icons.
+- Improved profile form sections, preference chips, empty states and match/chat presentation.
 
 ## Technology
 
