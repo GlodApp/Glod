@@ -131,10 +131,30 @@ export function DiscoverScreen({
       userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO")),
     ).length;
     if (userCoordinates) {
-      result.sort((a, b) => {
-        const distanceDelta = (distances.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (distances.get(b.id) ?? Number.MAX_SAFE_INTEGER);
-        return Math.abs(distanceDelta) > 0.5 ? distanceDelta : sharedCount(b) - sharedCount(a);
-      });
+      // Sort by distance first, then reorder only small proximity groups.
+      // A pairwise "within 0.5 km" comparator is non-transitive and can produce
+      // inconsistent ordering when three or more profiles are compared.
+      result.sort(
+        (a, b) =>
+          (distances.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+          (distances.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+      );
+
+      const ordered: DemoProfile[] = [];
+      let start = 0;
+      while (start < result.length) {
+        const anchorDistance = distances.get(result[start].id) ?? Number.MAX_SAFE_INTEGER;
+        let end = start + 1;
+        while (
+          end < result.length &&
+          (distances.get(result[end].id) ?? Number.MAX_SAFE_INTEGER) - anchorDistance <= 0.5
+        ) {
+          end += 1;
+        }
+        ordered.push(...result.slice(start, end).sort((a, b) => sharedCount(b) - sharedCount(a)));
+        start = end;
+      }
+      result = ordered;
     } else {
       result.sort((a, b) => sharedCount(b) - sharedCount(a));
     }
