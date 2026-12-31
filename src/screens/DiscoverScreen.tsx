@@ -53,11 +53,13 @@ function distanceBetweenKm(from: Coordinates, to: Coordinates): number {
   const earthRadiusKm = 6371;
   const latitudeDelta = toRadians(to.latitude - from.latitude);
   const longitudeDelta = toRadians(to.longitude - from.longitude);
-  const a =
+  const rawA =
     Math.sin(latitudeDelta / 2) ** 2 +
     Math.cos(toRadians(from.latitude)) *
       Math.cos(toRadians(to.latitude)) *
       Math.sin(longitudeDelta / 2) ** 2;
+  // Floating-point rounding can put the haversine value just outside [0, 1].
+  const a = Math.max(0, Math.min(1, rawA));
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
@@ -156,11 +158,15 @@ export function DiscoverScreen({
     filters.interests.length;
 
   useEffect(() => {
-    setImageFailed(false);
     setActivePhotoIndex(0);
     swipeLocked.current = false;
     swipePosition.setValue({ x: 0, y: 0 });
   }, [profile?.id, swipePosition]);
+
+  // A broken gallery image must not hide the next, otherwise valid image.
+  useEffect(() => {
+    setImageFailed(false);
+  }, [profile?.id, activePhotoIndex]);
 
   const enableLocation = useCallback(async () => {
     setLocationError(null);
@@ -324,8 +330,11 @@ export function DiscoverScreen({
   const showPreviousPhoto = () => setActivePhotoIndex((current) => Math.max(0, current - 1));
   const showNextPhoto = () => setActivePhotoIndex((current) => Math.min(galleryImages.length - 1, current + 1));
 
-  const distanceLabel = distances.has(profile.id)
-    ? `${Math.max(1, Math.round(distances.get(profile.id) ?? 0))} km unna`
+  const profileDistance = distances.get(profile.id);
+  const distanceLabel = profileDistance !== undefined
+    ? profileDistance < 1
+      ? "Under 1 km unna"
+      : `${Math.round(profileDistance)} km unna`
     : null;
 
   return (
