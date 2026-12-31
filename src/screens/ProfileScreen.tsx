@@ -143,7 +143,7 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
             </View>
             <View style={styles.answerCopy}>
               <Text style={styles.answerLabel}>JEG BLIR GJERNE SPURT OM</Text>
-              <Text style={styles.answerQuestion}>{profile.promptQuestion ?? "En liten ting som alltid gjør dagen bedre"}</Text>
+              <Text style={styles.answerQuestion}>{profile.promptQuestion ?? "Hva er en helt vanlig ting som gjør dagen din litt bedre?"}</Text>
               <Text style={styles.answer}>{profile.promptAnswer}</Text>
             </View>
           </View>
