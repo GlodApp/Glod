@@ -60,7 +60,7 @@ export function ProfileScreen({ profile, matchCount, discoveryPaused, onToggleDi
   const confirmResetDemo = () => {
     Alert.alert(
       "Nullstill testdata?",
-      "Matcher, meldinger og oppdagelseshistorikk fjernes. Profilen beholdes.",
+      "Matcher, meldinger, oppdagelseshistorikk og lokale blokkeringer/rapporter fjernes. Profilen og pauseinnstillingen beholdes.",
       [
         { text: "Avbryt", style: "cancel" },
         { text: "Nullstill", style: "destructive", onPress: onResetDemo },
