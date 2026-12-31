@@ -183,7 +183,20 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
               <View style={styles.detailHandle} />
               <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.detailContent}>
                 <View style={styles.detailHero}>
-                  <Image source={{ uri: selected.profile.imageUrl }} style={styles.detailPhoto} resizeMode="cover" />
+                  {failedImages.includes(selected.id) ? (
+                    <View style={styles.photoFallback}>
+                      <Text style={styles.fallbackInitial}>{selected.profile.name.slice(0, 1)}</Text>
+                    </View>
+                  ) : (
+                    <Image
+                      source={{ uri: selected.profile.imageUrl }}
+                      style={styles.detailPhoto}
+                      resizeMode="cover"
+                      onError={() => setFailedImages((current) =>
+                        current.includes(selected.id) ? current : [...current, selected.id],
+                      )}
+                    />
+                  )}
                   <View style={styles.detailShade} />
                   <Pressable onPress={closeDetails} style={styles.detailClose} accessibilityRole="button" accessibilityLabel="Lukk">
                     <Ionicons name="close" size={21} color={colors.cream} />
