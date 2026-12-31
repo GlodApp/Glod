@@ -1,5 +1,9 @@
 name: GLØD validation
 
+concurrency:
+  group: glod-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
