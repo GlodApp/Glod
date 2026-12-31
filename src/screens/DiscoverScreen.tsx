@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -11,12 +11,17 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import * as Location from "expo-location";
 import { colors, radius, typography } from "../theme/tokens";
 import type { DemoProfile } from "../types";
+import {
+  DiscoveryFilterSheet,
+  type DiscoveryFilters,
+} from "../components/DiscoveryFilterSheet";
 
 type Props = {
-  profile: DemoProfile | null;
-  remaining: number;
+  profiles: DemoProfile[];
+  seenProfileIds: string[];
   notice: string | null;
   onPass: (profile: DemoProfile) => void;
   onLike: (profile: DemoProfile) => void;
@@ -24,13 +29,135 @@ type Props = {
 };
 
 type SwipeDecision = "like" | "pass";
+type Coordinates = { latitude: number; longitude: number };
 
-export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onRestart }: Props) {
+const initialFilters: DiscoveryFilters = {
+  ageBand: "all",
+  maxDistanceKm: null,
+  interests: [],
+};
+
+const interestOptions = [
+  ...new Set([
+    "Tur", "Kaffe", "Musikk", "Matlaging", "Konserter", "Film",
+    "Klatring", "Design", "Brettspill", "Teknologi", "Løping",
+    "Pizza", "Spill", "Friluft", "Bøker", "Vinyl", "Reiser", "Mat",
+  ]),
+].sort((a, b) => a.localeCompare(b, "nb"));
+
+function distanceBetweenKm(from: Coordinates, to: Coordinates): number {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const earthRadiusKm = 6371;
+  const latitudeDelta = toRadians(to.latitude - from.latitude);
+  const longitudeDelta = toRadians(to.longitude - from.longitude);
+  const a =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(toRadians(from.latitude)) *
+      Math.cos(toRadians(to.latitude)) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function isWithinAgeBand(age: number, band: DiscoveryFilters["ageBand"]): boolean {
+  if (band === "all") return age >= 20 && age <= 45;
+  const [minimum, maximum] = band.split("-").map(Number);
+  return age >= minimum && age <= maximum;
+}
+
+export function DiscoverScreen({
+  profiles,
+  seenProfileIds,
+  notice,
+  onPass,
+  onLike,
+  onRestart,
+}: Props) {
   const [imageFailed, setImageFailed] = useState(false);
+  const [filters, setFilters] = useState<DiscoveryFilters>(initialFilters);
+  const [filtersVisible, setFiltersVisible] = useState(false);
+  const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const swipePosition = useRef(new Animated.ValueXY()).current;
   const swipeLocked = useRef(false);
   const { width, height } = useWindowDimensions();
-  const cardHeight = Math.min(560, Math.max(385, height * 0.53));
+  const cardHeight = Math.min(560, Math.max(355, height * 0.49));
+
+  const unseenProfiles = useMemo(
+    () => profiles.filter((item) => !seenProfileIds.includes(item.id)),
+    [profiles, seenProfileIds],
+  );
+
+  const distances = useMemo(() => {
+    const result = new Map<string, number>();
+    if (!userCoordinates) return result;
+    profiles.forEach((item) => {
+      if (item.coordinates) {
+        result.set(item.id, Math.round(distanceBetweenKm(userCoordinates, item.coordinates)));
+      }
+    });
+    return result;
+  }, [profiles, userCoordinates]);
+
+  const filteredProfiles = useMemo(() => {
+    let result = unseenProfiles.filter((item) =>
+      isWithinAgeBand(item.age, filters.ageBand),
+    );
+
+    if (filters.interests.length > 0) {
+      result = result.filter((item) =>
+        item.interests.some((interest) => filters.interests.includes(interest)),
+      );
+    }
+
+    if (filters.maxDistanceKm !== null && userCoordinates) {
+      result = result.filter((item) => {
+        const distance = distances.get(item.id);
+        return distance !== undefined && distance <= filters.maxDistanceKm!;
+      });
+      result.sort((a, b) =>
+        (distances.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+        (distances.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+      );
+    }
+
+    return result;
+  }, [distances, filters, unseenProfiles, userCoordinates]);
+
+  const profile = filteredProfiles[0] ?? null;
+  const activeFilterCount =
+    (filters.ageBand !== "all" ? 1 : 0) +
+    (filters.maxDistanceKm !== null ? 1 : 0) +
+    filters.interests.length;
+
+  useEffect(() => {
+    setImageFailed(false);
+    swipeLocked.current = false;
+    swipePosition.setValue({ x: 0, y: 0 });
+  }, [profile?.id, swipePosition]);
+
+  const enableLocation = useCallback(async () => {
+    setLocationError(null);
+    setLocationLoading(true);
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (permission.status !== "granted") {
+        setLocationError("Posisjon ble ikke tillatt. Du kan endre dette i iPhone-innstillingene.");
+        return;
+      }
+      const current = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      setUserCoordinates({
+        latitude: current.coords.latitude,
+        longitude: current.coords.longitude,
+      });
+    } catch {
+      setLocationError("Kunne ikke hente posisjonen. Prøv igjen når du har bedre dekning.");
+    } finally {
+      setLocationLoading(false);
+    }
+  }, []);
 
   const completeSwipe = useCallback((decision: SwipeDecision) => {
     if (!profile || swipeLocked.current) return;
@@ -48,7 +175,7 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
       if (decision === "like") onLike(profile);
       else onPass(profile);
     });
-  }, [onLike, onPass, profile, swipePosition, swipeLocked, width]);
+  }, [onLike, onPass, profile, swipePosition, width]);
 
   const panResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => false,
@@ -61,16 +188,12 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
       swipePosition.setValue({ x: gesture.dx, y: gesture.dy * 0.12 });
     },
     onPanResponderRelease: (_event, gesture) => {
-      // Use the actual finger start/end positions to keep direction unambiguous:
-      // right (larger pageX) is LIKE; left (smaller pageX) is PASS.
       const horizontalDistance = gesture.moveX - gesture.x0;
       const rightFlick = horizontalDistance > 42 && gesture.vx > 0.75;
       const leftFlick = horizontalDistance < -42 && gesture.vx < -0.75;
-      if (horizontalDistance > 96 || rightFlick) {
-        completeSwipe("like");
-      } else if (horizontalDistance < -96 || leftFlick) {
-        completeSwipe("pass");
-      } else {
+      if (horizontalDistance > 96 || rightFlick) completeSwipe("like");
+      else if (horizontalDistance < -96 || leftFlick) completeSwipe("pass");
+      else {
         Animated.spring(swipePosition, {
           toValue: { x: 0, y: 0 },
           useNativeDriver: true,
@@ -105,23 +228,64 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
     extrapolate: "clamp",
   });
 
+  const resetFilters = () => {
+    setFilters(initialFilters);
+    setLocationError(null);
+  };
+
   if (!profile) {
+    const filteredOutAll = unseenProfiles.length > 0;
     return (
       <View style={styles.finished}>
         <View style={styles.finishedIcon}>
-          <Ionicons name="sparkles-outline" size={33} color={colors.terracotta} />
+          <Ionicons
+            name={filteredOutAll ? "options-outline" : "sparkles-outline"}
+            size={33}
+            color={colors.terracotta}
+          />
         </View>
-        <Text style={styles.finishedTitle}>Bunken er tom.</Text>
-        <Text style={styles.finishedBody}>
-          Det finnes ingen flere demo-profiler i denne bunken. Start på nytt eller endre hvem du vil møte.
+        <Text style={styles.finishedTitle}>
+          {filteredOutAll ? "Ingen profiler i dette utvalget." : "Bunken er tom."}
         </Text>
-        <Pressable onPress={onRestart} style={styles.restartButton} accessibilityRole="button">
-          <Ionicons name="refresh" size={17} color={colors.ink} />
-          <Text style={styles.restartText}>Start bunken på nytt</Text>
+        <Text style={styles.finishedBody}>
+          {filteredOutAll
+            ? "Prøv å utvide avstanden, aldersspennet eller interessene dine."
+            : "Du har sett alle profilene i denne testbunken. Start på nytt for å se dem igjen."}
+        </Text>
+        {filteredOutAll ? (
+          <Pressable onPress={resetFilters} style={styles.restartButton} accessibilityRole="button">
+            <Ionicons name="options" size={17} color={colors.ink} />
+            <Text style={styles.restartText}>Nullstill filtrene</Text>
+          </Pressable>
+        ) : (
+          <Pressable onPress={onRestart} style={styles.restartButton} accessibilityRole="button">
+            <Ionicons name="refresh" size={17} color={colors.ink} />
+            <Text style={styles.restartText}>Start bunken på nytt</Text>
+          </Pressable>
+        )}
+        <Pressable onPress={() => setFiltersVisible(true)} style={styles.secondaryFilterButton} accessibilityRole="button">
+          <Ionicons name="options-outline" size={15} color={colors.lilac} />
+          <Text style={styles.secondaryFilterText}>Endre filtre</Text>
         </Pressable>
+        <DiscoveryFilterSheet
+          visible={filtersVisible}
+          filters={filters}
+          interests={interestOptions}
+          hasLocation={Boolean(userCoordinates)}
+          isLocationLoading={locationLoading}
+          locationError={locationError}
+          onClose={() => setFiltersVisible(false)}
+          onChange={setFilters}
+          onEnableLocation={enableLocation}
+          onReset={resetFilters}
+        />
       </View>
     );
   }
+
+  const distanceLabel = distances.has(profile.id)
+    ? `ca. ${distances.get(profile.id)} km`
+    : null;
 
   return (
     <ScrollView
@@ -130,11 +294,36 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.topLine}>
-        <Text style={styles.title}>Oppdag</Text>
-        <View style={styles.countBadge}>
-          <Ionicons name="sparkles" size={13} color={colors.terracotta} />
-          <Text style={styles.countText}>{remaining} igjen</Text>
+        <View>
+          <Text style={styles.eyebrow}>GLØD · OPPDAG</Text>
+          <Text style={styles.title}>Oppdag</Text>
         </View>
+        <View style={styles.topActions}>
+          <View style={styles.countBadge}>
+            <Ionicons name="sparkles" size={13} color={colors.terracotta} />
+            <Text style={styles.countText}>{filteredProfiles.length} igjen</Text>
+          </View>
+          <Pressable
+            onPress={() => setFiltersVisible(true)}
+            style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}
+            accessibilityRole="button"
+            accessibilityLabel="Tilpass filtre"
+          >
+            <Ionicons name="options" size={19} color={activeFilterCount > 0 ? colors.ink : colors.cream} />
+            {activeFilterCount > 0 ? (
+              <View style={styles.filterCount}><Text style={styles.filterCountText}>{activeFilterCount}</Text></View>
+            ) : null}
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.discoverySubline}>
+        <Text style={styles.sublineText}>Et lite blikk kan være starten på noe.</Text>
+        {activeFilterCount > 0 ? (
+          <Pressable onPress={resetFilters} accessibilityRole="button">
+            <Text style={styles.clearFilters}>Nullstill filtre</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {notice ? (
@@ -170,8 +359,16 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
             <View style={styles.demoDot} />
             <Text style={styles.demoLabel}>DEMO</Text>
           </View>
-          <View style={styles.genderTag}>
-            <Text style={styles.genderText}>{profile.gender === "woman" ? "Kvinne" : "Mann"}</Text>
+          <View style={styles.cardTopRight}>
+            {distanceLabel ? (
+              <View style={styles.distanceTag}>
+                <Ionicons name="navigate-outline" size={10} color={colors.cream} />
+                <Text style={styles.distanceText}>{distanceLabel}</Text>
+              </View>
+            ) : null}
+            <View style={styles.genderTag}>
+              <Text style={styles.genderText}>{profile.gender === "woman" ? "Kvinne" : "Mann"}</Text>
+            </View>
           </View>
         </View>
 
@@ -229,17 +426,39 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
           <Ionicons name="heart" size={25} color={colors.ink} />
         </Pressable>
       </View>
-      <Text style={styles.testFootnote}>Fiktive testprofiler</Text>
+      <Text style={styles.testFootnote}>Fiktive testprofiler · Avstander regnes fra bysentrum</Text>
+
+      <DiscoveryFilterSheet
+        visible={filtersVisible}
+        filters={filters}
+        interests={interestOptions}
+        hasLocation={Boolean(userCoordinates)}
+        isLocationLoading={locationLoading}
+        locationError={locationError}
+        onClose={() => setFiltersVisible(false)}
+        onChange={setFilters}
+        onEnableLocation={enableLocation}
+        onReset={resetFilters}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 18, paddingBottom: 20 },
-  topLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
-  title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.7 },
-  countBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 },
-  countText: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+  content: { paddingTop: 13, paddingBottom: 18 },
+  topLine: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 3 },
+  eyebrow: { color: colors.terracotta, fontSize: 8, fontWeight: "900", letterSpacing: 1.8, marginBottom: 4 },
+  title: { color: colors.cream, fontSize: typography.display, lineHeight: 43, fontWeight: "800", letterSpacing: -1.7 },
+  topActions: { flexDirection: "row", alignItems: "center", gap: 8, paddingBottom: 3 },
+  countBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 8 },
+  countText: { color: colors.muted, fontSize: 9, fontWeight: "700" },
+  filterButton: { width: 39, height: 39, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  filterButtonActive: { backgroundColor: colors.lilac, borderColor: colors.lilac },
+  filterCount: { position: "absolute", top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: colors.terracotta, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.background },
+  filterCountText: { color: colors.ink, fontSize: 8, fontWeight: "900" },
+  discoverySubline: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
+  sublineText: { color: colors.muted, fontSize: 10 },
+  clearFilters: { color: colors.lilac, fontSize: 9, fontWeight: "800" },
   notice: { flexDirection: "row", gap: 9, alignItems: "center", backgroundColor: colors.terracottaSoft, borderRadius: 13, borderWidth: 1, borderColor: colors.line, padding: 11, marginBottom: 12 },
   noticeText: { color: colors.cream, fontSize: 11, flex: 1, lineHeight: 16 },
   card: { borderRadius: 27, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, justifyContent: "flex-end", shadowColor: "#000", shadowOpacity: 0.34, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
@@ -247,41 +466,46 @@ const styles = StyleSheet.create({
   imageFallback: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceRaised },
   fallbackInitial: { color: colors.terracotta, fontSize: 104, fontWeight: "800" },
   imageShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(12,9,12,0.13)" },
-  cardTopRow: { position: "absolute", top: 15, left: 15, right: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  cardTopRow: { position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  cardTopRight: { flexDirection: "row", alignItems: "center", gap: 6 },
   demoTag: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 30, backgroundColor: "rgba(17,14,18,0.78)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)" },
   demoDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.terracotta },
   demoLabel: { color: colors.cream, fontSize: 8, fontWeight: "900", letterSpacing: 1.3 },
-  genderTag: { backgroundColor: "rgba(17,14,18,0.72)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)", borderRadius: 20, paddingHorizontal: 11, paddingVertical: 7 },
-  genderText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
+  distanceTag: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(17,14,18,0.78)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 7 },
+  distanceText: { color: colors.cream, fontSize: 8, fontWeight: "800" },
+  genderTag: { backgroundColor: "rgba(17,14,18,0.72)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7 },
+  genderText: { color: colors.cream, fontSize: 8, fontWeight: "700" },
   swipeStamp: { position: "absolute", top: 76, borderWidth: 3, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
   likeStamp: { right: 18, borderColor: colors.like, transform: [{ rotate: "10deg" }] },
   passStamp: { left: 18, borderColor: colors.pass, transform: [{ rotate: "-10deg" }] },
   likeStampText: { color: colors.like, fontSize: 21, fontWeight: "900", letterSpacing: 2 },
   passStampText: { color: colors.pass, fontSize: 21, fontWeight: "900", letterSpacing: 2 },
-  profileInfo: { paddingHorizontal: 19, paddingBottom: 19, paddingTop: 86, backgroundColor: "rgba(17,14,18,0.88)" },
-  personName: { color: colors.cream, fontSize: 30, lineHeight: 36, fontWeight: "800", letterSpacing: -0.9 },
+  profileInfo: { paddingHorizontal: 18, paddingBottom: 17, paddingTop: 70, backgroundColor: "rgba(17,14,18,0.9)" },
+  personName: { color: colors.cream, fontSize: 29, lineHeight: 35, fontWeight: "800", letterSpacing: -0.9 },
   personAge: { fontWeight: "500", color: "#E6D8C6" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
-  personCity: { color: colors.cream, opacity: 0.82, fontSize: 12 },
-  bio: { color: colors.cream, fontSize: 13, lineHeight: 20, marginTop: 12 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 13 },
-  chip: { backgroundColor: "rgba(255,246,238,0.14)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
-  chipText: { color: colors.cream, fontSize: 10, fontWeight: "700" },
-  promptCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 13, marginTop: 11 },
+  personCity: { color: colors.cream, opacity: 0.82, fontSize: 11 },
+  bio: { color: colors.cream, fontSize: 12, lineHeight: 18, marginTop: 10 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 11 },
+  chip: { backgroundColor: "rgba(255,246,238,0.14)", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
+  chipText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
+  promptCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 12, marginTop: 10 },
   promptIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.terracottaSoft, alignItems: "center", justifyContent: "center" },
   promptCopy: { flex: 1 },
   promptLabel: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 0.6 },
-  promptAnswer: { color: colors.cream, fontSize: 12, lineHeight: 18, marginTop: 5 },
-  actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 16 },
-  actionButton: { width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  promptAnswer: { color: colors.cream, fontSize: 11, lineHeight: 17, marginTop: 4 },
+  actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 13 },
+  actionButton: { width: 57, height: 57, borderRadius: 29, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   passButton: { borderColor: "#644A4F", backgroundColor: colors.surfaceRaised },
-  likeButton: { borderColor: colors.terracotta, backgroundColor: colors.terracotta, width: 68, height: 68, borderRadius: 34, shadowColor: colors.terracotta, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  likeButton: { borderColor: colors.terracotta, backgroundColor: colors.terracotta, width: 64, height: 64, borderRadius: 32, shadowColor: colors.terracotta, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   pressed: { transform: [{ scale: 0.93 }], opacity: 0.86 },
-  testFootnote: { color: colors.subtle, fontSize: 9, textAlign: "center", marginTop: 10 },
+  testFootnote: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 8 },
+  secondaryFilterButton: { flexDirection: "row", gap: 7, alignItems: "center", padding: 12, marginTop: 17 },
+  secondaryFilterText: { color: colors.lilac, fontSize: 11, fontWeight: "800" },
   finished: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   finishedIcon: { width: 78, height: 78, borderRadius: 39, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", marginBottom: 22 },
-  finishedTitle: { color: colors.cream, fontSize: 28, fontWeight: "800", marginTop: 8, letterSpacing: -0.7 },
-  finishedBody: { color: colors.muted, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 9 },
+  finishedTitle: { color: colors.cream, fontSize: 25, fontWeight: "800", marginTop: 8, letterSpacing: -0.7, textAlign: "center" },
+  finishedBody: { color: colors.muted, fontSize: 12, lineHeight: 20, textAlign: "center", marginTop: 9 },
   restartButton: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: colors.terracotta, borderRadius: radius.control, paddingHorizontal: 20, paddingVertical: 14, marginTop: 24 },
-  restartText: { color: colors.ink, fontSize: 12, fontWeight: "800" },
+  restartText: { color: colors.ink, fontSize: 11, fontWeight: "800" },
 });
