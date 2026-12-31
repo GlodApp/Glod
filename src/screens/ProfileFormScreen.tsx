@@ -138,8 +138,8 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
       Alert.alert("Sjekk fødselsdatoen", "Skriv inn en gyldig dato i formatet DD.MM.ÅÅÅÅ.");
       return;
     }
-    if (calculatedAge < 20 || calculatedAge > 45) {
-      Alert.alert("Aldersgrense", "GLØD-testen er satt opp for aldersgruppen 20–45 år.");
+    if (calculatedAge < 18) {
+      Alert.alert("Aldersgrense", "Du må være minst 18 år for å bruke GLØD.");
       return;
     }
     if (!gender) {
