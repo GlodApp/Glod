@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.21.0 — Stability, recovery and compile fixes**
+**0.22.0 — Stability and discovery refinements**
 
-This release hardens local data loading and persistence, improves discovery edge cases, removes assumptions from optional profile fields, adds a recovery boundary and resolves TypeScript errors surfaced by the first CI run.
+This release hardens local data loading and persistence, improves image fallbacks, and makes distance-first discovery ordering deterministic. Optional profile details remain opt-in.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -23,14 +23,16 @@ This release hardens local data loading and persistence, improves discovery edge
 
 - Validates and normalizes persisted profile, match, message and coordinate data before it reaches the screens.
 - Skips malformed persisted records rather than allowing unsafe shapes to crash the UI.
+- Deduplicates and trims interests when creating profiles and when normalizing previously saved data.
 - Serializes AsyncStorage writes so older operations cannot overwrite newer state.
 - Clears storage warnings after a subsequent successful write.
-- Resets image fallback state when moving between gallery photos.
+- Resets image fallback state when moving between discovery gallery photos.
+- Adds fallback UI when a saved profile image or match detail image is unavailable.
 - Clamps Haversine calculations against floating-point edge cases and displays sub-kilometre distances accurately.
+- Makes distance-first discovery ordering deterministic by sorting proximity groups before prioritizing shared interests.
 - Leaves relationship intention and lifestyle options unselected until explicitly provided by the user.
-- Deduplicates profile interests while preserving the first spelling entered.
 - Adds an app-level render error boundary with a retry action.
-- Fixes React Native style constants and an invalid icon name found by the CI TypeScript check.
+- Fixes React Native style constants and an invalid Ionicons name found by the CI TypeScript check.
 - Adds GitHub Actions validation for TypeScript and Expo dependency/configuration checks.
 
 ## Backend architecture
@@ -74,8 +76,10 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.21.0
+## GLØD 0.22.0
 
-- Version bumped to 0.21.0; iOS build number 21.
-- Corrected the TypeScript issues found by the newly added CI workflow.
-- The CI workflow checks type safety, Expo package compatibility and Expo project configuration on relevant GitHub events.
+- Version bumped to 0.22.0; iOS build number 22.
+- Discovery ranking now uses deterministic distance groups so shared interests only reorder profiles within a defined 0.5 km band.
+- Profile and match image areas now show graceful fallbacks when image URIs are unavailable.
+- Persisted interest lists are trimmed and deduplicated.
+- TypeScript/Expo validation is provided by the GitHub Actions workflow.
