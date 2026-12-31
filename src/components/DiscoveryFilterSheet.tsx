@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   Modal,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,19 +9,12 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { colors, radius } from "../theme/tokens";
-
-export type DiscoveryAgeBand =
-  | "all"
-  | "20-25"
-  | "25-30"
-  | "30-35"
-  | "35-40"
-  | "40-45";
+import { colors } from "../theme/tokens";
 
 export type DiscoveryFilters = {
-  ageBand: DiscoveryAgeBand;
-  maxDistanceKm: number | null;
+  minAge: number;
+  maxAge: number;
+  maxDistanceKm: number;
   interests: string[];
 };
 
@@ -37,23 +31,85 @@ type Props = {
   onReset: () => void;
 };
 
-const ageOptions: { value: DiscoveryAgeBand; label: string }[] = [
-  { value: "all", label: "Alle 20–45" },
-  { value: "20-25", label: "20–25" },
-  { value: "25-30", label: "25–30" },
-  { value: "30-35", label: "30–35" },
-  { value: "35-40", label: "35–40" },
-  { value: "40-45", label: "40–45" },
-];
+type SliderProps = {
+  value: number;
+  minimumValue: number;
+  maximumValue: number;
+  step?: number;
+  onValueChange: (value: number) => void;
+  accessibilityLabel: string;
+};
 
-const distanceOptions: { value: number | null; label: string }[] = [
-  { value: 10, label: "10 km" },
-  { value: 25, label: "25 km" },
-  { value: 50, label: "50 km" },
-  { value: 100, label: "100 km" },
-  { value: 250, label: "250 km" },
-  { value: null, label: "Ubegrenset" },
-];
+function PrecisionSlider({
+  value,
+  minimumValue,
+  maximumValue,
+  step = 1,
+  onValueChange,
+  accessibilityLabel,
+}: SliderProps) {
+  const [trackWidth, setTrackWidth] = useState(0);
+  const trackRef = useRef<View>(null);
+  const latestValue = useRef(value);
+  latestValue.current = value;
+
+  const clamp = (next: number) => {
+    const stepped = minimumValue + Math.round((next - minimumValue) / step) * step;
+    return Math.max(minimumValue, Math.min(maximumValue, stepped));
+  };
+
+  const updateFromX = (x: number) => {
+    if (trackWidth <= 0) return;
+    const ratio = Math.max(0, Math.min(1, x / trackWidth));
+    const next = clamp(minimumValue + ratio * (maximumValue - minimumValue));
+    latestValue.current = next;
+    onValueChange(next);
+  };
+
+  const responder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (event) => updateFromX(event.nativeEvent.locationX),
+    onPanResponderMove: (event, gesture) => {
+      // locationX is relative to the original touch target and remains stable
+      // while dragging the thumb; dx makes the control track finger movement.
+      const startX = event.nativeEvent.locationX;
+      updateFromX(startX + gesture.dx);
+    },
+    onPanResponderRelease: () => undefined,
+  // The handler reads current dimensions and callbacks through refs below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [trackWidth, minimumValue, maximumValue, step, onValueChange]);
+
+  const ratio = (value - minimumValue) / (maximumValue - minimumValue || 1);
+  const thumbPosition = Math.max(0, Math.min(1, ratio)) * trackWidth;
+
+  return (
+    <View
+      ref={trackRef}
+      style={styles.sliderTouchArea}
+      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderGrant={(event) => updateFromX(event.nativeEvent.locationX)}
+      onResponderMove={(event) => updateFromX(event.nativeEvent.locationX)}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min: minimumValue, max: maximumValue, now: value }}
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={(event) => {
+        const delta = event.nativeEvent.actionName === "increment" ? step : -step;
+        onValueChange(clamp(value + delta));
+      }}
+    >
+      <View style={styles.sliderTrack}>
+        <View style={[styles.sliderFill, { width: thumbPosition }]} />
+      </View>
+      <View style={[styles.sliderThumb, { left: Math.max(0, Math.min(trackWidth - 24, thumbPosition - 12)) }]} />
+    </View>
+  );
+}
 
 export function DiscoveryFilterSheet({
   visible,
@@ -99,77 +155,85 @@ export function DiscoveryFilterSheet({
             </Pressable>
           </View>
 
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <Text style={styles.sectionTitle}>ALDER</Text>
-            <View style={styles.options}>
-              {ageOptions.map((option) => {
-                const selected = filters.ageBand === option.value;
-                return (
-                  <Pressable
-                    key={option.value}
-                    onPress={() => onChange({ ...filters, ageBand: option.value })}
-                    style={[styles.pill, selected && styles.pillSelected]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                  >
-                    <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{option.label}</Text>
-                  </Pressable>
-                );
-              })}
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>ALDERSSPENN</Text>
+              <View style={styles.valueBadge}>
+                <Text style={styles.valueBadgeText}>{filters.minAge}–{filters.maxAge} år</Text>
+              </View>
             </View>
+            <View style={styles.sliderGroup}>
+              <View style={styles.sliderLabelRow}>
+                <Text style={styles.sliderLabel}>Fra</Text>
+                <Text style={styles.sliderValue}>{filters.minAge} år</Text>
+              </View>
+              <PrecisionSlider
+                value={filters.minAge}
+                minimumValue={18}
+                maximumValue={filters.maxAge}
+                onValueChange={(minAge) => onChange({ ...filters, minAge })}
+                accessibilityLabel="Laveste alder"
+              />
+              <View style={styles.sliderScale}>
+                <Text style={styles.scaleText}>18 år</Text>
+                <Text style={styles.scaleText}>{filters.maxAge} år</Text>
+              </View>
+
+              <View style={[styles.sliderLabelRow, styles.secondSlider]}>
+                <Text style={styles.sliderLabel}>Til</Text>
+                <Text style={styles.sliderValue}>{filters.maxAge} år</Text>
+              </View>
+              <PrecisionSlider
+                value={filters.maxAge}
+                minimumValue={filters.minAge}
+                maximumValue={99}
+                onValueChange={(maxAge) => onChange({ ...filters, maxAge })}
+                accessibilityLabel="Høyeste alder"
+              />
+              <View style={styles.sliderScale}>
+                <Text style={styles.scaleText}>{filters.minAge} år</Text>
+                <Text style={styles.scaleText}>99 år</Text>
+              </View>
+            </View>
+            <Text style={styles.helper}>Velg nøyaktig hvilket aldersspenn du ønsker – fra 18 til 99 år.</Text>
 
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>AVSTAND</Text>
-              <Text style={styles.sectionMeta}>{hasLocation ? "POSISJON AKTIV" : "VALGFRITT"}</Text>
+              <Text style={styles.sectionTitle}>MAKS AVSTAND</Text>
+              <View style={styles.valueBadge}>
+                <Text style={styles.valueBadgeText}>{filters.maxDistanceKm} km</Text>
+              </View>
             </View>
             {hasLocation ? (
-              <View style={styles.options}>
-                {distanceOptions.map((option) => {
-                  const selected = filters.maxDistanceKm === option.value;
-                  return (
-                    <Pressable
-                      key={option.label}
-                      onPress={() => onChange({ ...filters, maxDistanceKm: option.value })}
-                      style={[styles.pill, selected && styles.pillSelected]}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                    >
-                      <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{option.label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <>
+                <PrecisionSlider
+                  value={filters.maxDistanceKm}
+                  minimumValue={0}
+                  maximumValue={250}
+                  onValueChange={(maxDistanceKm) => onChange({ ...filters, maxDistanceKm })}
+                  accessibilityLabel="Maksimal avstand i kilometer"
+                />
+                <View style={styles.sliderScale}>
+                  <Text style={styles.scaleText}>0 km</Text>
+                  <Text style={styles.scaleText}>250 km</Text>
+                </View>
+                <Text style={styles.helper}>Profiler utenfor radiusen skjules. 0 km viser profiler på samme punkt.</Text>
+              </>
             ) : (
               <View style={styles.locationCard}>
                 <View style={styles.locationIcon}>
                   <Ionicons name="navigate" size={19} color={colors.lilac} />
                 </View>
                 <View style={styles.locationCopy}>
-                  <Text style={styles.locationTitle}>Se hvem som er i nærheten</Text>
-                  <Text style={styles.locationBody}>
-                    Posisjonen brukes bare mens du bruker appen, og lagres ikke i profilen din.
-                  </Text>
+                  <Text style={styles.locationTitle}>Aktiver avstand</Text>
+                  <Text style={styles.locationBody}>Tillat posisjon mens appen er i bruk for å beregne avstanden til profilene.</Text>
                 </View>
-                <Pressable
-                  onPress={onEnableLocation}
-                  disabled={isLocationLoading}
-                  style={({ pressed }) => [styles.locationButton, pressed && styles.pressed, isLocationLoading && styles.disabled]}
-                  accessibilityRole="button"
-                >
+                <Pressable onPress={onEnableLocation} disabled={isLocationLoading} style={[styles.locationButton, isLocationLoading && styles.disabled]} accessibilityRole="button">
                   <Text style={styles.locationButtonText}>{isLocationLoading ? "HENTER…" : "AKTIVER"}</Text>
                 </Pressable>
               </View>
             )}
             {locationError ? <Text style={styles.errorText}>{locationError}</Text> : null}
-            {hasLocation ? (
-              <Text style={styles.helper}>
-                Avstanden er omtrentlig. Testprofilene er plassert ved bysentrum, ikke på en faktisk adresse.
-              </Text>
-            ) : null}
+            {hasLocation ? <Text style={styles.helper}>Avstand regnes fra din posisjon. Testprofilenes posisjoner er omtrentlige bysentrum.</Text> : null}
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>FELLES INTERESSER</Text>
@@ -179,13 +243,7 @@ export function DiscoveryFilterSheet({
               {interests.map((interest) => {
                 const selected = filters.interests.includes(interest);
                 return (
-                  <Pressable
-                    key={interest}
-                    onPress={() => toggleInterest(interest)}
-                    style={[styles.pill, selected && styles.pillSelected]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                  >
+                  <Pressable key={interest} onPress={() => toggleInterest(interest)} style={[styles.pill, selected && styles.pillSelected]} accessibilityRole="button" accessibilityState={{ selected }}>
                     <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{interest}</Text>
                   </Pressable>
                 );
@@ -219,9 +277,22 @@ const styles = StyleSheet.create({
   title: { color: colors.cream, fontSize: 23, lineHeight: 29, fontWeight: "800", letterSpacing: -0.7, marginTop: 5 },
   closeButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceRaised },
   scrollContent: { paddingBottom: 16 },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 23, marginBottom: 10 },
-  sectionTitle: { color: colors.cream, fontSize: 9, fontWeight: "900", letterSpacing: 1.25, marginBottom: 10 },
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 20, marginBottom: 9 },
+  sectionTitle: { color: colors.cream, fontSize: 9, fontWeight: "900", letterSpacing: 1.25 },
   sectionMeta: { color: colors.subtle, fontSize: 7, fontWeight: "900", letterSpacing: 1 },
+  valueBadge: { backgroundColor: colors.terracottaSoft, borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6 },
+  valueBadgeText: { color: colors.terracotta, fontSize: 11, fontWeight: "900" },
+  sliderGroup: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 13 },
+  sliderLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  sliderLabel: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+  sliderValue: { color: colors.cream, fontSize: 11, fontWeight: "900" },
+  sliderTouchArea: { height: 35, justifyContent: "center", marginHorizontal: 11 },
+  sliderTrack: { height: 5, borderRadius: 3, backgroundColor: colors.line, overflow: "hidden" },
+  sliderFill: { height: 5, borderRadius: 3, backgroundColor: colors.terracotta },
+  sliderThumb: { position: "absolute", top: 5, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.cream, borderWidth: 5, borderColor: colors.terracotta },
+  sliderScale: { flexDirection: "row", justifyContent: "space-between", marginHorizontal: 10, marginTop: -1 },
+  scaleText: { color: colors.subtle, fontSize: 8, fontWeight: "700" },
+  secondSlider: { marginTop: 13 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   pill: { borderWidth: 1, borderColor: colors.line, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 10, backgroundColor: colors.surface },
   pillSelected: { backgroundColor: colors.terracotta, borderColor: colors.terracotta },
@@ -234,13 +305,12 @@ const styles = StyleSheet.create({
   locationBody: { color: colors.muted, fontSize: 9, lineHeight: 14, marginTop: 4 },
   locationButton: { backgroundColor: colors.lilac, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 10 },
   locationButtonText: { color: colors.ink, fontSize: 8, fontWeight: "900", letterSpacing: 0.6 },
-  helper: { color: colors.subtle, fontSize: 9, lineHeight: 14, marginTop: 9 },
+  helper: { color: colors.subtle, fontSize: 9, lineHeight: 14, marginTop: 8 },
   errorText: { color: colors.pass, fontSize: 10, lineHeight: 15, marginTop: 8 },
   footer: { flexDirection: "row", gap: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 13, marginTop: 8 },
   resetButton: { minHeight: 49, minWidth: 95, alignItems: "center", justifyContent: "center", borderRadius: 15, backgroundColor: colors.surfaceRaised },
   resetText: { color: colors.muted, fontSize: 11, fontWeight: "800" },
   doneButton: { flex: 1, minHeight: 49, borderRadius: 15, backgroundColor: colors.terracotta, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 9 },
   doneText: { color: colors.ink, fontSize: 12, fontWeight: "900" },
-  pressed: { opacity: 0.78 },
   disabled: { opacity: 0.55 },
 });
