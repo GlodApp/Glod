@@ -14,10 +14,28 @@ import type { LocalMatch } from "../types";
 
 type Props = {
   matches: LocalMatch[];
-  onOpenChat: (matchId: string) => void;
+  userInterests: string[];
+  onOpenChat: (matchId: string, starter?: string) => void;
 };
 
-export function MatchesScreen({ matches, onOpenChat }: Props) {
+function getConversationStarters(name: string, interests: string[], shared: string[]) {
+  if (shared.length > 0) {
+    const topic = shared[0].toLocaleLowerCase("nb-NO");
+    return [
+      `Jeg så at vi begge liker ${topic} – hvordan startet interessen din?`,
+      `Hvis vi skulle gjort noe med ${topic}, hva ville du valgt?`,
+      "Hvilken av interessene dine kunne du snakket om i timevis?",
+    ];
+  }
+  const topic = interests[0]?.toLocaleLowerCase("nb-NO") ?? "en perfekt fridag";
+  return [
+    `Hei ${name}! Hva liker du best med ${topic}?`,
+    "Hva er noe fint du har opplevd i det siste?",
+    "Hva er en liten ting som alltid gjør dagen din bedre?",
+  ];
+}
+
+export function MatchesScreen({ matches, userInterests, onOpenChat }: Props) {
   const [selected, setSelected] = useState<LocalMatch | null>(null);
   const [failedImages, setFailedImages] = useState<string[]>([]);
 
@@ -168,6 +186,48 @@ export function MatchesScreen({ matches, onOpenChat }: Props) {
                     ))}
                   </View>
 
+                  {(() => {
+                    const sharedInterests = selected.profile.interests.filter((interest) =>
+                      userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO")),
+                    );
+                    const starters = getConversationStarters(selected.profile.name, selected.profile.interests, sharedInterests);
+                    return (
+                      <>
+                        <View style={styles.sharedCard}>
+                          <View style={styles.sharedHeading}>
+                            <Ionicons name="sparkles" size={14} color={colors.lilac} />
+                            <Text style={styles.sharedTitle}>DETTE HAR DERE TIL FELLES</Text>
+                          </View>
+                          {sharedInterests.length > 0 ? (
+                            <View style={styles.detailInterests}>
+                              {sharedInterests.map((interest) => (
+                                <View key={interest} style={styles.sharedInterest}>
+                                  <Ionicons name="heart" size={10} color={colors.terracotta} />
+                                  <Text style={styles.detailInterestText}>{interest}</Text>
+                                </View>
+                              ))}
+                            </View>
+                          ) : (
+                            <Text style={styles.sharedEmpty}>Dere har kanskje ulike interesser – det kan også være en fin måte å lære noe nytt på.</Text>
+                          )}
+                        </View>
+                        <Text style={[styles.detailSection, styles.detailSectionSpace]}>EN GOD START PÅ SAMTALEN</Text>
+                        <View style={styles.starterList}>
+                          {starters.map((starter) => (
+                            <Pressable key={starter} onPress={() => {
+                              const matchId = selected.id;
+                              setSelected(null);
+                              onOpenChat(matchId, starter);
+                            }} style={({ pressed }) => [styles.starterButton, pressed && styles.pressed]} accessibilityRole="button">
+                              <Text style={styles.starterText}>{starter}</Text>
+                              <Ionicons name="arrow-up-right" size={16} color={colors.terracotta} />
+                            </Pressable>
+                          ))}
+                        </View>
+                      </>
+                    );
+                  })()}
+
                   <View style={styles.promptCard}>
                     <View style={styles.promptIcon}>
                       <Ionicons name="chatbubble-ellipses" size={15} color={colors.terracotta} />
@@ -251,6 +311,14 @@ const styles = StyleSheet.create({
   detailInterests: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   detailInterest: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.surfaceRaised },
   detailInterestText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
+  sharedCard: { borderRadius: 17, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 12, marginTop: 20 },
+  sharedHeading: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 10 },
+  sharedTitle: { color: colors.lilac, fontSize: 8, letterSpacing: 1.1, fontWeight: "900" },
+  sharedInterest: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 15, backgroundColor: colors.terracottaSoft },
+  sharedEmpty: { color: colors.muted, fontSize: 10, lineHeight: 16 },
+  starterList: { gap: 7 },
+  starterButton: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 9, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, paddingHorizontal: 11, paddingVertical: 9 },
+  starterText: { flex: 1, color: colors.cream, fontSize: 10, lineHeight: 15 },
   promptCard: { flexDirection: "row", gap: 10, borderRadius: 17, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 12, marginTop: 20 },
   promptIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.terracottaSoft, alignItems: "center", justifyContent: "center" },
   promptCopy: { flex: 1 },
