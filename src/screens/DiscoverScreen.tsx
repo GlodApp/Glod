@@ -92,7 +92,7 @@ export function DiscoverScreen({
     if (!userCoordinates) return result;
     profiles.forEach((item) => {
       if (item.coordinates) {
-        result.set(item.id, Math.round(distanceBetweenKm(userCoordinates, item.coordinates)));
+        result.set(item.id, distanceBetweenKm(userCoordinates, item.coordinates));
       }
     });
     return result;
@@ -125,8 +125,8 @@ export function DiscoverScreen({
 
   const profile = filteredProfiles[0] ?? null;
   const activeFilterCount =
-    (filters.ageBand !== "all" ? 1 : 0) +
-    (filters.maxDistanceKm !== null ? 1 : 0) +
+    (filters.minAge !== 18 || filters.maxAge !== 99 ? 1 : 0) +
+    (filters.maxDistanceKm < 250 ? 1 : 0) +
     filters.interests.length;
 
   useEffect(() => {
@@ -283,7 +283,7 @@ export function DiscoverScreen({
   }
 
   const distanceLabel = distances.has(profile.id)
-    ? `ca. ${distances.get(profile.id)} km`
+    ? `${Math.max(1, Math.round(distances.get(profile.id) ?? 0))} km unna`
     : null;
 
   return (
