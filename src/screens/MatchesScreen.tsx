@@ -248,7 +248,7 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                               onOpenChat(matchId, starter);
                             }} style={({ pressed }) => [styles.starterButton, pressed && styles.pressed]} accessibilityRole="button">
                               <Text style={styles.starterText}>{starter}</Text>
-                              <Ionicons name="arrow-up-right" size={16} color={colors.terracotta} />
+                              <Ionicons name="arrow-up-right-box" size={16} color={colors.terracotta} />
                             </Pressable>
                           ))}
                         </View>
@@ -315,9 +315,9 @@ const styles = StyleSheet.create({
   matchCard: { width: "48.3%", borderRadius: 20, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   photoWrap: { height: 205, position: "relative", justifyContent: "flex-end", backgroundColor: colors.surfaceRaised },
   photo: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
-  photoFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  photoFallback: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   fallbackInitial: { color: colors.terracotta, fontSize: 60, fontWeight: "900" },
-  photoShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(9,7,10,0.28)" },
+  photoShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(9,7,10,0.28)" },
   matchPill: { position: "absolute", top: 10, left: 10, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: colors.terracotta },
   matchPillText: { color: colors.ink, fontSize: 7, fontWeight: "900", letterSpacing: 0.8 },
   cardTitleBlock: { padding: 11 },
@@ -335,8 +335,8 @@ const styles = StyleSheet.create({
   detailHandle: { width: 37, height: 4, borderRadius: 3, backgroundColor: colors.subtle, opacity: 0.65, alignSelf: "center", marginTop: 10, marginBottom: 8 },
   detailContent: { paddingBottom: 24 },
   detailHero: { height: 250, marginHorizontal: 13, borderRadius: 21, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.surfaceRaised },
-  detailPhoto: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
-  detailShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(10,7,11,0.35)" },
+  detailPhoto: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
+  detailShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(10,7,11,0.35)" },
   detailClose: { position: "absolute", top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(16,14,18,0.78)", alignItems: "center", justifyContent: "center" },
   detailHeroText: { paddingHorizontal: 17, paddingBottom: 17 },
   detailName: { color: colors.cream, fontSize: 27, fontWeight: "900", letterSpacing: -0.7 },
