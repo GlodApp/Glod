@@ -28,22 +28,27 @@ type SwipeDecision = "like" | "pass";
 export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onRestart }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
   const swipePosition = useRef(new Animated.ValueXY()).current;
+  const swipeLocked = useRef(false);
   const { width, height } = useWindowDimensions();
   const cardHeight = Math.min(560, Math.max(385, height * 0.53));
 
   const completeSwipe = useCallback((decision: SwipeDecision) => {
-    if (!profile) return;
+    if (!profile || swipeLocked.current) return;
+    swipeLocked.current = true;
     const destinationX = decision === "like" ? width + 150 : -width - 150;
     Animated.timing(swipePosition, {
       toValue: { x: destinationX, y: 18 },
       duration: 210,
       useNativeDriver: true,
     }).start(({ finished }) => {
-      if (!finished) return;
+      if (!finished) {
+        swipeLocked.current = false;
+        return;
+      }
       if (decision === "like") onLike(profile);
       else onPass(profile);
     });
-  }, [onLike, onPass, profile, swipePosition, width]);
+  }, [onLike, onPass, profile, swipePosition, swipeLocked, width]);
 
   const panResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => false,
