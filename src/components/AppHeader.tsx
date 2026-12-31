@@ -6,11 +6,10 @@ export function AppHeader() {
   return (
     <View style={styles.header}>
       <View style={styles.brand}>
-        <View style={styles.spark} />
-        <View>
-          <Text style={styles.wordmark}>glød</Text>
-          <Text style={styles.tagline}>EKTE KJEMI. EKTE MENNESKER.</Text>
+        <View style={styles.brandMark}>
+          <View style={styles.markCore} />
         </View>
+        <Text style={styles.wordmark}>glød</Text>
       </View>
       <View style={styles.testBadge}>
         <View style={styles.testDot} />
@@ -22,18 +21,26 @@ export function AppHeader() {
 
 const styles = StyleSheet.create({
   header: {
-    height: 70,
+    height: 62,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
   },
-  brand: { flexDirection: "row", alignItems: "center", gap: 11 },
-  spark: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.terracotta },
-  wordmark: { color: colors.cream, fontSize: 29, lineHeight: 31, fontWeight: "700", letterSpacing: -1.8 },
-  tagline: { color: colors.subtle, fontSize: 7, fontWeight: "700", letterSpacing: 1.05, marginTop: 1 },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandMark: {
+    width: 24,
+    height: 24,
+    borderRadius: 9,
+    backgroundColor: colors.terracotta,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "-12deg" }],
+  },
+  markCore: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.ink },
+  wordmark: { color: colors.cream, fontSize: 29, lineHeight: 34, fontWeight: "900", letterSpacing: -2 },
   testBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
   testDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.terracotta },
-  testText: { color: colors.muted, fontSize: 9, fontWeight: "700", letterSpacing: 1.1 },
+  testText: { color: colors.muted, fontSize: 8, fontWeight: "800", letterSpacing: 1.1 },
 });
