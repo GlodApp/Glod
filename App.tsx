@@ -125,6 +125,7 @@ function AppContent() {
             <DiscoverScreen
               profiles={eligibleProfiles}
               seenProfileIds={store.data.seenProfileIds}
+              userInterests={store.data.profile.interests}
               isPaused={store.data.discoveryPaused ?? false}
               notice={matchNotice}
               onPass={handlePass}
