@@ -30,8 +30,8 @@ function getLastActivity(match: LocalMatch): number {
   return match.messages[match.messages.length - 1]?.createdAt ?? match.matchedAt;
 }
 
-function formatActivity(timestamp: number): string {
-  const elapsed = Math.max(0, Date.now() - timestamp);
+function formatActivity(timestamp: number, now: number): string {
+  const elapsed = Math.max(0, now - timestamp);
   if (elapsed < 60_000) return "Nå";
   if (elapsed < 3_600_000) return `${Math.floor(elapsed / 60_000)} min`;
   if (elapsed < 86_400_000) return `${Math.floor(elapsed / 3_600_000)} t`;
@@ -40,7 +40,13 @@ function formatActivity(timestamp: number): string {
 
 export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, onReact }: Props) {
   const [search, setSearch] = useState("");
+  const [activityNow, setActivityNow] = useState(() => Date.now());
   const selected = matches.find((match) => match.id === selectedMatchId) ?? null;
+
+  useEffect(() => {
+    const interval = setInterval(() => setActivityNow(Date.now()), 60_000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     if (selectedMatchId && !selected) onSelectMatch(null);
@@ -51,12 +57,10 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, on
     return [...matches]
       .filter((match) => {
         if (!query) return true;
-        const searchableText = [
-          match.profile.name,
-          match.profile.city,
-          match.profile.bio,
-          ...match.messages.map((message) => message.text),
-        ].join(" ").toLocaleLowerCase("nb-NO");
+        const searchableText = match.messages
+          .map((message) => message.text)
+          .join(" ")
+          .toLocaleLowerCase("nb-NO");
         return searchableText.includes(query);
       })
       .sort((a, b) => getLastActivity(b) - getLastActivity(a));
@@ -97,12 +101,12 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, on
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Søk i samtalene"
+            placeholder="Søk i meldinger"
             placeholderTextColor={colors.subtle}
             style={styles.searchInput}
             returnKeyType="search"
             clearButtonMode="while-editing"
-            accessibilityLabel="Søk i samtalene"
+            accessibilityLabel="Søk i meldinger"
           />
         </View>
       ) : null}
@@ -118,7 +122,7 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, on
       ) : orderedMatches.length === 0 ? (
         <View style={styles.noSearchResults}>
           <Ionicons name="search-outline" size={22} color={colors.subtle} />
-          <Text style={styles.noSearchText}>Ingen samtaler med det navnet eller innholdet.</Text>
+          <Text style={styles.noSearchText}>Ingen meldinger som samsvarer med søket.</Text>
         </View>
       ) : (
         <View style={styles.list}>
@@ -138,7 +142,7 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, on
                 <View style={styles.chatText}>
                   <View style={styles.nameLine}>
                     <Text style={styles.name}>{match.profile.name}</Text>
-                    <Text style={styles.time}>{formatActivity(getLastActivity(match))}</Text>
+                    <Text style={styles.time}>{formatActivity(getLastActivity(match), activityNow)}</Text>
                   </View>
                   <Text style={styles.preview} numberOfLines={1}>
                     {lastMessage?.sender === "me" ? "Du: " : ""}{lastMessage?.text ?? "Start samtalen"}
