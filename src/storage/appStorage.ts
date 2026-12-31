@@ -37,6 +37,16 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter(isString) : [];
 }
 
+function interestArray(value: unknown): string[] {
+  const unique = new Map<string, string>();
+  for (const item of stringArray(value)) {
+    const clean = item.trim();
+    const key = clean.toLocaleLowerCase("nb-NO");
+    if (clean && !unique.has(key)) unique.set(key, clean);
+  }
+  return [...unique.values()].slice(0, 8);
+}
+
 function isGender(value: unknown): value is Gender {
   return value === "woman" || value === "man" ||
     value === "nonBinary" || value === "preferNotToSay";
@@ -64,7 +74,7 @@ function cleanProfile(value: unknown): UserProfile | null {
     age: value.age,
     city: value.city,
     bio: value.bio,
-    interests: stringArray(value.interests),
+    interests: interestArray(value.interests),
     promptAnswer: value.promptAnswer,
   };
 
