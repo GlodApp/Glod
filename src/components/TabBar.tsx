@@ -1,5 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing } from "../theme/tokens";
 
 export const tabs = ["Oppdag", "Matcher", "Chat", "Profil"] as const;
@@ -10,11 +11,11 @@ type Props = {
   onChange: (tab: Tab) => void;
 };
 
-const symbols: Record<Tab, string> = {
-  Oppdag: "✳",
-  Matcher: "♡",
-  Chat: "○",
-  Profil: "◌",
+const icons: Record<Tab, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
+  Oppdag: { active: "compass", inactive: "compass-outline" },
+  Matcher: { active: "heart", inactive: "heart-outline" },
+  Chat: { active: "chatbubble-ellipses", inactive: "chatbubble-ellipses-outline" },
+  Profil: { active: "person", inactive: "person-outline" },
 };
 
 export function TabBar({ activeTab, onChange }: Props) {
@@ -32,9 +33,11 @@ export function TabBar({ activeTab, onChange }: Props) {
             style={styles.item}
             hitSlop={8}
           >
-            <Text style={[styles.symbol, selected && styles.symbolSelected]}>
-              {symbols[tab]}
-            </Text>
+            <Ionicons
+              name={selected ? icons[tab].active : icons[tab].inactive}
+              size={23}
+              color={selected ? colors.terracotta : colors.subtle}
+            />
             <Text style={[styles.label, selected && styles.labelSelected]}>
               {tab}
             </Text>
@@ -57,9 +60,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.xs,
   },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },
-  symbol: { color: colors.subtle, fontSize: 21, lineHeight: 24 },
-  symbolSelected: { color: colors.terracotta },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 5 },
   label: { color: colors.muted, fontSize: 10, fontWeight: "500" },
   labelSelected: { color: colors.cream, fontWeight: "700" },
   indicator: { height: 3, width: 16, borderRadius: 2, backgroundColor: "transparent", marginTop: 1 },
