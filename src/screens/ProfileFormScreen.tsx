@@ -36,7 +36,7 @@ const preferenceOptions: { value: LookingFor; label: string }[] = [
 ];
 
 const profilePrompts = [
-  "En liten ting som alltid gjør dagen bedre",
+  "Hva er en helt vanlig ting som gjør dagen din litt bedre?",
   "Min perfekte fridag",
   "Jeg faller litt ekstra for",
   "En ting jeg gjerne vil oppleve",
