@@ -34,7 +34,7 @@ function AppContent() {
   if (!store.isReady) {
     return (
       <SafeAreaView style={styles.loading} edges={["top", "bottom"]}>
-        <StatusBar style="light" backgroundColor={colors.background} />
+        <StatusBar style="light" />
         <Text style={styles.loadingWordmark}>glød</Text>
         <ActivityIndicator color={colors.terracotta} />
         <Text style={styles.loadingText}>Gjør klart testmiljøet…</Text>
@@ -67,7 +67,7 @@ function AppContent() {
   if (!store.data.profile) {
     return (
       <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+        <StatusBar style="light" />
         <ProfileFormScreen
           mode="create"
           onSave={(profile) => {
