@@ -196,6 +196,16 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
         </View>
       </Animated.View>
 
+      <View style={styles.promptCard}>
+        <View style={styles.promptIcon}>
+          <Ionicons name="chatbubble-ellipses" size={15} color={colors.terracotta} />
+        </View>
+        <View style={styles.promptCopy}>
+          <Text style={styles.promptLabel}>{profile.prompt}</Text>
+          <Text style={styles.promptAnswer}>{profile.promptAnswer}</Text>
+        </View>
+      </View>
+
       <View style={styles.actions}>
         <Pressable
           onPress={() => completeSwipe("pass")}
@@ -252,6 +262,11 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 13 },
   chip: { backgroundColor: "rgba(255,246,238,0.14)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
   chipText: { color: colors.cream, fontSize: 10, fontWeight: "700" },
+  promptCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, padding: 13, marginTop: 11 },
+  promptIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.terracottaSoft, alignItems: "center", justifyContent: "center" },
+  promptCopy: { flex: 1 },
+  promptLabel: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 0.6 },
+  promptAnswer: { color: colors.cream, fontSize: 12, lineHeight: 18, marginTop: 5 },
   actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 16 },
   actionButton: { width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   passButton: { borderColor: "#644A4F", backgroundColor: colors.surfaceRaised },
