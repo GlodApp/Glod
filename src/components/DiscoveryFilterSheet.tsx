@@ -27,6 +27,7 @@ type Props = {
   onClose: () => void;
   onChange: (filters: DiscoveryFilters) => void;
   onEnableLocation: () => void;
+  onDisableLocation: () => void;
   onReset: () => void;
 };
 
@@ -102,6 +103,7 @@ export function DiscoveryFilterSheet({
   onClose,
   onChange,
   onEnableLocation,
+  onDisableLocation,
   onReset,
 }: Props) {
   const toggleInterest = (interest: string) => {
@@ -214,7 +216,20 @@ export function DiscoveryFilterSheet({
               </View>
             )}
             {locationError ? <Text style={styles.errorText}>{locationError}</Text> : null}
-            {hasLocation ? <Text style={styles.helper}>Avstand regnes fra din posisjon. Testprofilenes posisjoner er omtrentlige bysentrum.</Text> : null}
+            {hasLocation ? (
+              <>
+                <Text style={styles.helper}>Avstand regnes fra posisjonen din mens appen er åpen. Posisjonen lagres ikke i profilen. Testprofilenes posisjoner er omtrentlige bysentrum.</Text>
+                <Pressable
+                  onPress={onDisableLocation}
+                  style={styles.disableLocationButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="Slå av posisjon og fjern avstandsfilter"
+                >
+                  <Ionicons name="location-outline" size={13} color={colors.muted} />
+                  <Text style={styles.disableLocationText}>Slå av posisjon</Text>
+                </Pressable>
+              </>
+            ) : null}
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>FELLES INTERESSER</Text>
@@ -286,6 +301,8 @@ const styles = StyleSheet.create({
   locationBody: { color: colors.muted, fontSize: 9, lineHeight: 14, marginTop: 4 },
   locationButton: { backgroundColor: colors.lilac, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 10 },
   locationButtonText: { color: colors.ink, fontSize: 8, fontWeight: "900", letterSpacing: 0.6 },
+  disableLocationButton: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, paddingVertical: 8, paddingRight: 10, marginTop: 2 },
+  disableLocationText: { color: colors.muted, fontSize: 9, fontWeight: "700" },
   helper: { color: colors.subtle, fontSize: 9, lineHeight: 14, marginTop: 8 },
   errorText: { color: colors.pass, fontSize: 10, lineHeight: 15, marginTop: 8 },
   footer: { flexDirection: "row", gap: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 13, marginTop: 8 },
