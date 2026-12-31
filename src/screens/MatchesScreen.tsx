@@ -11,7 +11,14 @@ import {
 } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { colors, radius, typography } from "../theme/tokens";
-import type { LocalMatch } from "../types";
+import type { LocalMatch, RelationshipIntent } from "../types";
+
+const relationshipIntentLabels: Record<RelationshipIntent, string> = {
+  longTerm: "Seriøst forhold",
+  open: "Åpen for å se hvor det går",
+  friends: "Nye bekjentskaper",
+  unsure: "Usikker ennå",
+};
 
 type Props = {
   matches: LocalMatch[];
@@ -300,6 +307,18 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
                   <Text style={styles.detailSection}>LITT OM {selectedMatch.profile.name.toLocaleUpperCase("nb-NO")}</Text>
                   <Text style={styles.detailBio}>{selectedMatch.profile.bio}</Text>
 
+                  {selectedMatch.profile.relationshipIntent ? (
+                    <>
+                      <Text style={[styles.detailSection, styles.detailSectionSpace]}>RELASJONSINTENSJON</Text>
+                      <View style={styles.detailIntent}>
+                        <Ionicons name="heart-outline" size={13} color={colors.terracotta} />
+                        <Text style={styles.detailIntentText}>
+                          {relationshipIntentLabels[selectedMatch.profile.relationshipIntent]}
+                        </Text>
+                      </View>
+                    </>
+                  ) : null}
+
                   <Text style={[styles.detailSection, styles.detailSectionSpace]}>INTERESSER</Text>
                   <View style={styles.detailInterests}>
                     {selectedMatch.profile.interests.map((interest) => (
@@ -449,6 +468,8 @@ const styles = StyleSheet.create({
   detailMatchText: { color: colors.cream, fontSize: 9, fontWeight: "800" },
   detailSection: { color: colors.subtle, fontSize: 8, letterSpacing: 1.25, fontWeight: "900", marginBottom: 8 },
   detailBio: { color: colors.cream, fontSize: 12, lineHeight: 20 },
+  detailIntent: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 7, backgroundColor: colors.terracottaSoft, borderRadius: 15, paddingHorizontal: 11, paddingVertical: 8 },
+  detailIntentText: { color: colors.cream, fontSize: 10, fontWeight: "800" },
   detailSectionSpace: { marginTop: 20 },
   detailInterests: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   detailInterest: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.surfaceRaised },
