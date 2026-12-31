@@ -133,7 +133,6 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
         contentContainerStyle={styles.messageContent}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
         onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
       >
         <View style={styles.profileIntro}>
