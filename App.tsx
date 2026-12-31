@@ -8,7 +8,8 @@ import {
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AppHeader } from "./src/components/AppHeader";
-import { TabBar, Tab } from "./src/components/TabBar";
+import { TabBar } from "./src/components/TabBar";
+import type { Tab } from "./src/components/TabBar";
 import { demoProfiles } from "./src/data/demoProfiles";
 import { useGlodStore } from "./src/hooks/useGlodStore";
 import { ChatScreen } from "./src/screens/ChatScreen";
@@ -17,7 +18,7 @@ import { MatchesScreen } from "./src/screens/MatchesScreen";
 import { ProfileFormScreen } from "./src/screens/ProfileFormScreen";
 import { ProfileScreen } from "./src/screens/ProfileScreen";
 import { colors } from "./src/theme/tokens";
-import { DemoProfile } from "./src/types";
+import type { DemoProfile } from "./src/types";
 
 function AppContent() {
   const store = useGlodStore();
