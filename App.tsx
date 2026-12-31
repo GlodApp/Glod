@@ -136,7 +136,7 @@ function AppContent() {
             />
           </View>
           {activeTab === "Matcher" ? (
-            <MatchesScreen matches={store.data.matches} userInterests={store.data.profile.interests} onOpenChat={openChat} />
+            <MatchesScreen matches={store.data.matches} userInterests={store.data.profile.interests} onOpenChat={openChat} onBlock={store.blockProfile} onReport={store.reportProfile} />
           ) : null}
           {activeTab === "Chat" ? (
             <ChatScreen
