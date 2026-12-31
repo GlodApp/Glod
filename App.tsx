@@ -1,144 +1,208 @@
-import React, { useState } from "react";
-import { SafeAreaView, StatusBar, StyleSheet, Text, Pressable, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { AppHeader } from "./src/components/AppHeader";
+import { AppErrorBoundary } from "./src/components/AppErrorBoundary";
+import { TabBar } from "./src/components/TabBar";
+import type { Tab } from "./src/components/TabBar";
+import { demoProfiles } from "./src/data/demoProfiles";
+import { useGlodStore } from "./src/hooks/useGlodStore";
+import { ChatScreen } from "./src/screens/ChatScreen";
+import { DiscoverScreen } from "./src/screens/DiscoverScreen";
+import { MatchesScreen } from "./src/screens/MatchesScreen";
+import { ProfileFormScreen } from "./src/screens/ProfileFormScreen";
+import { ProfileScreen } from "./src/screens/ProfileScreen";
+import { colors } from "./src/theme/tokens";
+import type { DemoProfile } from "./src/types";
 
-const colors = {
-  background: "#11100F",
-  surface: "#1B1917",
-  cream: "#F4EBDD",
-  muted: "#A79B8D",
-  terracotta: "#C87558",
-  line: "#302B27",
-};
-
-const tabs = ["Oppdag", "Matcher", "Chat", "Profil"] as const;
-type Tab = (typeof tabs)[number];
-
-export default function App() {
+function AppContent() {
+  const store = useGlodStore();
   const [activeTab, setActiveTab] = useState<Tab>("Oppdag");
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const [matchNotice, setMatchNotice] = useState<string | null>(null);
+
+  const eligibleProfiles = useMemo(() => {
+    const preferences = store.data.profile?.lookingFor;
+    if (!preferences?.length) return [];
+    const hiddenProfileIds = new Set([
+      ...(store.data.blockedProfileIds ?? []),
+      ...(store.data.reportedProfileIds ?? []),
+    ]);
+    return demoProfiles.filter((profile) =>
+      preferences.includes(profile.gender === "man" ? "men" : "women") &&
+      !hiddenProfileIds.has(profile.id),
+    );
+  }, [
+    store.data.profile?.lookingFor,
+    store.data.blockedProfileIds,
+    store.data.reportedProfileIds,
+  ]);
+
+  if (!store.isReady) {
+    return (
+      <SafeAreaView style={styles.loading} edges={["top", "bottom"]}>
+        <StatusBar style="light" />
+        <Text style={styles.loadingWordmark}>glød</Text>
+        <ActivityIndicator color={colors.terracotta} />
+        <Text style={styles.loadingText}>Gjør klart testmiljøet…</Text>
+      </SafeAreaView>
+    );
+  }
+
+  const handleLike = (profile: DemoProfile) => {
+    store.likeProfile(profile);
+    setMatchNotice(`Match med ${profile.name} · DEMO`);
+  };
+
+  const handlePass = (profile: DemoProfile) => {
+    store.passProfile(profile.id);
+    setMatchNotice(null);
+  };
+
+  const handleTabChange = (tab: Tab) => {
+    if (tab !== "Chat") setSelectedMatchId(null);
+    setActiveTab(tab);
+  };
+
+  const openChat = (matchId: string, starter?: string) => {
+    if (starter) store.sendMessage(matchId, starter);
+    setSelectedMatchId(matchId);
+    setActiveTab("Chat");
+  };
+
+  const resetDemo = () => {
+    store.resetDemo();
+    setSelectedMatchId(null);
+    setMatchNotice(null);
+  };
+
+  const resetEverything = () => {
+    store.resetEverything();
+    setActiveTab("Oppdag");
+    setSelectedMatchId(null);
+    setMatchNotice(null);
+  };
+
+  if (!store.data.profile) {
+    return (
+      <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
+        <StatusBar style="light" />
+        <ProfileFormScreen
+          mode="create"
+          onSave={(profile) => {
+            store.saveProfile(profile);
+            setActiveTab("Oppdag");
+          }}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const needsProfileUpdate =
+    !store.data.profile.birthDate ||
+    !store.data.profile.gender ||
+    !store.data.profile.lookingFor?.length ||
+    !store.data.profile.photoUri?.trim();
+
+  if (needsProfileUpdate) {
+    return (
+      <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
+        <StatusBar style="light" />
+        <ProfileFormScreen
+          mode="edit"
+          initialProfile={store.data.profile}
+          onSave={store.saveProfile}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const isConversationOpen = activeTab === "Chat" && selectedMatchId !== null;
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.wordmark}>glød</Text>
-          <View style={styles.headerMark} />
-        </View>
-
-        <View style={styles.content}>
-          <Text style={styles.eyebrow}>MØT NOEN PÅ ORDENTLIG</Text>
-          <Text style={styles.heading}>{activeTab}</Text>
-          <Text style={styles.body}>
-            Ekte kjemi begynner med mer enn et bilde.
-          </Text>
-          <View style={styles.introCard}>
-            <Text style={styles.cardLabel}>GLØD · 0.1.0</Text>
-            <Text style={styles.cardTitle}>Det handler om hvem du er.</Text>
-            <Text style={styles.cardBody}>
-              Vi bygger en datingopplevelse der personlighet, nysgjerrighet og
-              gode samtaler får mer plass.
-            </Text>
+    <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
+      <StatusBar style="light" />
+      <View style={styles.shell}>
+        <AppHeader />
+        {store.storageError ? (
+          <View style={styles.storageWarning}>
+            <Text style={styles.storageWarningText}>{store.storageError}</Text>
           </View>
+        ) : null}
+        <View style={styles.content}>
+          {/* Keep discovery mounted so its filters and opted-in position survive tab changes. */}
+          <View style={activeTab === "Oppdag" ? styles.activeScreen : styles.inactiveScreen}>
+            <DiscoverScreen
+              profiles={eligibleProfiles}
+              seenProfileIds={store.data.seenProfileIds}
+              userInterests={store.data.profile.interests}
+              isPaused={store.data.discoveryPaused ?? false}
+              notice={matchNotice}
+              onPass={handlePass}
+              onLike={handleLike}
+              onRestart={() => {
+                store.restartDiscovery();
+                setMatchNotice(null);
+              }}
+            />
+          </View>
+          {activeTab === "Matcher" ? (
+            <MatchesScreen matches={store.data.matches} userInterests={store.data.profile.interests} onOpenChat={openChat} onBlock={store.blockProfile} onReport={store.reportProfile} />
+          ) : null}
+          {activeTab === "Chat" ? (
+            <ChatScreen
+              matches={store.data.matches}
+              selectedMatchId={selectedMatchId}
+              onSelectMatch={setSelectedMatchId}
+              onSend={store.sendMessage}
+              onReact={store.toggleReaction}
+            />
+          ) : null}
+          {activeTab === "Profil" ? (
+            <ProfileScreen
+              profile={store.data.profile}
+              matchCount={store.data.matches.length}
+              discoveryPaused={store.data.discoveryPaused ?? false}
+              onToggleDiscoveryPaused={() => store.setDiscoveryPaused(!(store.data.discoveryPaused ?? false))}
+              onSave={store.saveProfile}
+              onResetDemo={resetDemo}
+              onResetEverything={resetEverything}
+            />
+          ) : null}
         </View>
-
-        <View style={styles.tabBar}>
-          {tabs.map((tab) => {
-            const selected = activeTab === tab;
-            return (
-              <Pressable
-                key={tab}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setActiveTab(tab)}
-                style={styles.tab}
-              >
-                <View style={[styles.tabDot, selected && styles.tabDotActive]} />
-                <Text style={[styles.tabText, selected && styles.tabTextActive]}>
-                  {tab}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {!isConversationOpen ? (
+          <TabBar activeTab={activeTab} onChange={handleTabChange} />
+        ) : null}
       </View>
     </SafeAreaView>
   );
 }
 
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppErrorBoundary>
+        <AppContent />
+      </AppErrorBoundary>
+    </SafeAreaProvider>
+  );
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  container: { flex: 1, paddingHorizontal: 24 },
-  header: {
-    height: 64,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-  },
-  wordmark: {
-    color: colors.cream,
-    fontSize: 32,
-    fontWeight: "700",
-    letterSpacing: -1.8,
-  },
-  headerMark: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: colors.terracotta,
-  },
-  content: { flex: 1, paddingTop: 42 },
-  eyebrow: {
-    color: colors.terracotta,
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 2,
-  },
-  heading: {
-    color: colors.cream,
-    fontSize: 38,
-    fontWeight: "600",
-    letterSpacing: -1.2,
-    marginTop: 12,
-  },
-  body: { color: colors.muted, fontSize: 15, lineHeight: 23, marginTop: 8 },
-  introCard: {
-    marginTop: 36,
-    padding: 24,
-    minHeight: 220,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    justifyContent: "flex-end",
-  },
-  cardLabel: {
-    color: colors.terracotta,
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1.8,
-    marginBottom: 12,
-  },
-  cardTitle: {
-    color: colors.cream,
-    fontSize: 25,
-    lineHeight: 31,
-    fontWeight: "600",
-    letterSpacing: -0.5,
-  },
-  cardBody: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 10 },
-  tabBar: {
-    height: 76,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
-  },
-  tab: { alignItems: "center", justifyContent: "center", gap: 7, minWidth: 58 },
-  tabDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "transparent" },
-  tabDotActive: { backgroundColor: colors.terracotta },
-  tabText: { color: colors.muted, fontSize: 11, fontWeight: "500" },
-  tabTextActive: { color: colors.cream, fontWeight: "700" },
+  root: { flex: 1, backgroundColor: colors.background },
+  shell: { flex: 1, paddingHorizontal: 22 },
+  content: { flex: 1, minHeight: 0 },
+  activeScreen: { flex: 1, minHeight: 0 },
+  inactiveScreen: { display: "none" },
+  loading: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 16 },
+  loadingWordmark: { color: colors.cream, fontSize: 42, fontWeight: "700", letterSpacing: -2 },
+  loadingText: { color: colors.muted, fontSize: 12 },
+  storageWarning: { backgroundColor: "#442A23", borderRadius: 9, padding: 10, marginTop: 10 },
+  storageWarningText: { color: colors.cream, fontSize: 11, lineHeight: 16 },
 });

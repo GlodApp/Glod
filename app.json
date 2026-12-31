@@ -2,16 +2,30 @@
   "expo": {
     "name": "GLØD",
     "slug": "glod-ios",
-    "version": "0.1.0",
+    "version": "0.30.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "scheme": "glod",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "no.glodapp.ios"
+      "bundleIdentifier": "no.glodapp.ios",
+      "buildNumber": "30"
     },
-    "plugins": [],
-    "experiments": {
-      "typedRoutes": true
-    }
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GLØD trenger tilgang til bilder du selv velger til profilen din.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GLØD bruker posisjonen din for å vise omtrentlig avstand til fiktive testprofiler mens du bruker appen."
+        }
+      ]
+    ]
   }
 }
