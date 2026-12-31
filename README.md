@@ -4,15 +4,15 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.9.0 — Discovery filters, match gallery and chat usability**
+**0.10.0 — More personal profiles and conversation starters**
 
-This milestone expands the iPhone prototype with opt-in distance filtering, richer discovery controls, a dedicated match gallery and a more usable chat inbox and conversation view.
+This milestone adds a more expressive profile flow, letting each person choose a conversation prompt and answer it in their own words.
 
 > Important: this is a local prototype. It has no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Your profile and test interactions are stored locally on the device using AsyncStorage.
 
 ## Features in this build
 
-- Create a local test profile with name, date of birth (DD.MM.YYYY), gender identity, discovery preferences, city, bio, interests and a prompt answer. Age is calculated automatically from the date of birth.
+- Create a local test profile with name, date of birth (DD.MM.YYYY), gender identity, discovery preferences, city, bio, interests and a chosen conversation prompt with an answer. Age is calculated automatically from the date of birth.
 - Select a profile image from the device photo library and edit the profile later.
 - Browse fictional demo profiles filtered by gender preference.
 - Swipe right to like and left to pass, with animated feedback and matching action buttons.
