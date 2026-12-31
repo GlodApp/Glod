@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppStore, ChatMessage, DemoProfile, UserProfile } from "../types";
 import { emptyAppStore } from "../storage/appStorage";
 import { localGlodRepository } from "../services/repositories/LocalGlodRepository";
+
+const STORAGE_ERROR = "Endringene kunne ikke lagres på telefonen. Sjekk ledig lagringsplass.";
 
 export function useGlodStore() {
   const [data, setData] = useState<AppStore>(emptyAppStore);
   const [isReady, setIsReady] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     let active = true;
@@ -28,9 +31,24 @@ export function useGlodStore() {
 
   useEffect(() => {
     if (!isReady) return;
-    localGlodRepository.save(data).catch(() => {
-      setStorageError("Endringene kunne ikke lagres på telefonen. Sjekk ledig lagringsplass.");
-    });
+    let active = true;
+    const snapshot = data;
+
+    // Serialize writes so a slower, older save can never overwrite newer state.
+    const queuedSave = saveQueue.current
+      .catch(() => undefined)
+      .then(async () => {
+        await localGlodRepository.save(snapshot);
+        if (active) setStorageError(null);
+      })
+      .catch(() => {
+        if (active) setStorageError(STORAGE_ERROR);
+      });
+
+    saveQueue.current = queuedSave;
+    return () => {
+      active = false;
+    };
   }, [data, isReady]);
 
   const saveProfile = useCallback((profile: UserProfile) => {
@@ -54,11 +72,12 @@ export function useGlodStore() {
       if (current.matches.some((match) => match.id === profile.id)) {
         return { ...current, seenProfileIds };
       }
+      const now = Date.now();
       const greeting: ChatMessage = {
-        id: `${profile.id}-welcome`,
-        text: `Hei! Så hyggelig at vi matchet. ${profile.promptAnswer}`,
+        id: profile.id + "-welcome",
+        text: "Hei! Så hyggelig at vi matchet. " + profile.promptAnswer,
         sender: "them",
-        createdAt: Date.now(),
+        createdAt: now,
       };
       return {
         ...current,
@@ -67,7 +86,7 @@ export function useGlodStore() {
           {
             id: profile.id,
             profile,
-            matchedAt: Date.now(),
+            matchedAt: now,
             messages: [greeting],
           },
           ...current.matches,
@@ -80,7 +99,7 @@ export function useGlodStore() {
     const cleanText = text.trim();
     if (!cleanText) return;
     const message: ChatMessage = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
       text: cleanText,
       sender: "me",
       createdAt: Date.now(),
@@ -105,7 +124,12 @@ export function useGlodStore() {
           messages: match.messages.map((message) => {
             if (message.id !== messageId) return message;
             const reactions = message.reactions ?? [];
-            return { ...message, reactions: reactions.includes(reaction) ? reactions.filter((item) => item !== reaction) : [...reactions, reaction] };
+            return {
+              ...message,
+              reactions: reactions.includes(reaction)
+                ? reactions.filter((item) => item !== reaction)
+                : [...reactions, reaction],
+            };
           }),
         };
       }),
