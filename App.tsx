@@ -30,7 +30,7 @@ function AppContent() {
     const preferences = store.data.profile?.lookingFor;
     // Older local profiles may not have preferences yet. Keep the demo usable
     // until the owner updates their profile, then apply the explicit filter.
-    if (!preferences?.length) return demoProfiles;
+    if (!preferences?.length) return [];
     return demoProfiles.filter((profile) =>
       preferences.includes(profile.gender === "man" ? "men" : "women"),
     );
@@ -92,6 +92,24 @@ function AppContent() {
             store.saveProfile(profile);
             setActiveTab("Oppdag");
           }}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const needsProfileUpdate =
+    !store.data.profile.birthDate ||
+    !store.data.profile.gender ||
+    !store.data.profile.lookingFor?.length;
+
+  if (needsProfileUpdate) {
+    return (
+      <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
+        <StatusBar style="light" />
+        <ProfileFormScreen
+          mode="edit"
+          initialProfile={store.data.profile}
+          onSave={store.saveProfile}
         />
       </SafeAreaView>
     );
