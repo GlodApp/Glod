@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AppStore } from "../types";
+import type { AppStore } from "../types";
 
 const STORAGE_KEY = "@glod/local-mvp/v1";
 
