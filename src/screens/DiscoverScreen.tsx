@@ -33,6 +33,9 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
     onStartShouldSetPanResponder: () => false,
     onMoveShouldSetPanResponder: (_event, gesture) =>
       Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15,
+    onMoveShouldSetPanResponderCapture: (_event, gesture) =>
+      Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15,
+    onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_event, gesture) => {
       swipePosition.setValue({ x: gesture.dx, y: gesture.dy * 0.14 });
     },
