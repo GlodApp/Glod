@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   photoProgress: { position: "absolute", top: 9, left: 10, right: 10, zIndex: 4, flexDirection: "row", gap: 4 },
   photoProgressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: "rgba(255,246,238,0.42)" },
   photoProgressActive: { backgroundColor: colors.cream },
-  photoNavigation: { ...StyleSheet.absoluteFillObject, zIndex: 3, flexDirection: "row" },
+  photoNavigation: { ...StyleSheet.absoluteFill, zIndex: 3, flexDirection: "row" },
   photoTapZone: { width: "50%", justifyContent: "center", alignItems: "flex-start", paddingLeft: 9 },
   photoTapRight: { alignItems: "flex-end", paddingLeft: 0, paddingRight: 9 },
   photoArrow: { width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(17,14,18,0.42)", alignItems: "center", justifyContent: "center" },
