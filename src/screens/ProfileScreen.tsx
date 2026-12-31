@@ -120,6 +120,28 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
           ))}
         </View>
 
+        {profile.relationshipIntent ? (
+          <>
+            <Text style={[styles.sectionLabel, styles.bioLabel]}>SER ETTER</Text>
+            <Text style={styles.bio}>
+              {profile.relationshipIntent === "longTerm" ? "Et seriøst forhold" :
+                profile.relationshipIntent === "open" ? "Åpen for mulighetene" :
+                profile.relationshipIntent === "friends" ? "Nye bekjentskaper" : "Usikker ennå"}
+            </Text>
+          </>
+        ) : null}
+        {profile.lifestyle ? (
+          <>
+            <Text style={[styles.sectionLabel, styles.bioLabel]}>LIVSSTIL</Text>
+            <View style={styles.chips}>
+              {profile.lifestyle.smoking ? <View style={styles.chip}><Text style={styles.chipText}>Røyking: {profile.lifestyle.smoking === "no" ? "Nei" : profile.lifestyle.smoking === "sometimes" ? "Av og til" : "Ja"}</Text></View> : null}
+              {profile.lifestyle.drinking ? <View style={styles.chip}><Text style={styles.chipText}>Alkohol: {profile.lifestyle.drinking === "no" ? "Nei" : profile.lifestyle.drinking === "sometimes" ? "Sosialt" : "Ofte"}</Text></View> : null}
+              {profile.lifestyle.exercise ? <View style={styles.chip}><Text style={styles.chipText}>Trening: {profile.lifestyle.exercise === "often" ? "Ofte" : profile.lifestyle.exercise === "sometimes" ? "Av og til" : "Sjelden"}</Text></View> : null}
+              {profile.lifestyle.children ? <View style={styles.chip}><Text style={styles.chipText}>Barn: {profile.lifestyle.children === "have" ? "Har barn" : profile.lifestyle.children === "want" ? "Ønsker barn" : profile.lifestyle.children === "dontWant" ? "Ønsker ikke" : "Usikker"}</Text></View> : null}
+            </View>
+          </>
+        ) : null}
+
         <Text style={[styles.sectionLabel, styles.bioLabel]}>OM MEG</Text>
         <Text style={styles.bio}>{profile.bio}</Text>
 
