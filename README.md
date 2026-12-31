@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.29.0 — Richer match details and profile quality**
+**0.30.0 — Clearer relationship intentions**
 
-This release adds multi-photo galleries to match details, keeps open match details synchronized with current match state, and tightens local profile, gallery and message validation.
+This release makes relationship intention visible on discovery cards and match details, so people can understand what a profile is looking for before starting a conversation.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -15,12 +15,12 @@ This release adds multi-photo galleries to match details, keeps open match detai
 - Native iOS Liquid Glass floating tab bar on supported iOS 26+ devices, with a GLØD-styled fallback on earlier versions.
 - Local profile creation/editing with at least one required profile photo, prompts, interests, relationship intention and optional lifestyle details.
 - Add, change and remove the local profile image, with a fallback if the selected image cannot be loaded.
-- Fictional discovery profiles with age, optional location-based distance and shared-interest filters, gallery navigation and daily pick. Location can be switched off again at any time.
+- Fictional discovery profiles with relationship intention, age, optional location-based distance and shared-interest filters, gallery navigation and daily pick. Location can be switched off again at any time.
 - Local demo matches with multi-photo detail galleries, message-only search within existing conversations, messages and reactions. There is no global user search or public people directory.
 - Local pause and block controls. Reporting a profile also hides it from discovery and removes its local match/conversation; reports are not sent to a moderation team.
 - Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
-## Everyday quality-of-life improvements in 0.29.0
+## Everyday quality-of-life improvements in 0.30.0
 
 - Inbox search is limited to message text inside conversations that already exist. Names, cities and profile biographies are not searchable, and the app has no global user search.
 - Relative activity labels in the inbox refresh once per minute while the screen remains open.
@@ -33,6 +33,7 @@ This release adds multi-photo galleries to match details, keeps open match detai
 - The chat composer ignores a rapid duplicate submission of the same message. Local message writes are capped at 1,000 characters and are skipped if the conversation no longer exists.
 - Match details now expose every available profile photo with next/previous controls, a progress indicator, a photo counter and accessible control labels. A failed image falls back gracefully, and the open detail view closes if the match is removed.
 - Local profile data is rejected when required identity fields are blank; stored demo ages must be valid integers, gallery URLs are trimmed and deduplicated, and blank or invalid messages are removed during normalization.
+- Relationship intention is now an optional typed profile field for demo profiles and is shown consistently on discovery cards and match details when provided. Existing local data without this field remains valid.
 - Conversation view follows new content only while the reader is near the bottom; scrolling up to read older messages no longer gets interrupted by automatic jumps.
 - Sending a message and focusing the composer still scrolls to the newest message.
 - Profile photo editor supports removing a selected picture and shows a recoverable placeholder if the image URI is unavailable.
@@ -98,7 +99,7 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.29.0
+## GLØD 0.30.0
 
-- Version bumped to 0.29.0; iOS build number 29.
-- Includes multi-photo match details, stronger local profile/gallery/message validation, clearer discovery empty states, an explicit location opt-out and protected message sending.
+- Version bumped to 0.30.0; iOS build number 30.
+- Includes visible dating intentions on discovery and match details, multi-photo match galleries, stronger profile/gallery/message validation and previous discovery/chat reliability improvements.
