@@ -58,7 +58,6 @@ function PrecisionSlider({
     if (trackWidth <= 0) return;
     const ratio = Math.max(0, Math.min(1, x / trackWidth));
     const next = clamp(minimumValue + ratio * (maximumValue - minimumValue));
-    latestValue.current = next;
     onValueChange(next);
   };
 
