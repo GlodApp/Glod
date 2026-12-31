@@ -142,6 +142,7 @@ function AppContent() {
               selectedMatchId={selectedMatchId}
               onSelectMatch={setSelectedMatchId}
               onSend={store.sendMessage}
+              onReact={store.toggleReaction}
             />
           ) : null}
           {activeTab === "Profil" ? (
