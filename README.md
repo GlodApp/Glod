@@ -17,7 +17,7 @@ This release enforces the required profile photo for existing saved profiles as 
 - Add, change and remove the local profile image, with a fallback if the selected image cannot be loaded.
 - Fictional discovery profiles with age, distance and shared-interest filters, gallery navigation and daily pick.
 - Local demo matches, message-only search within existing conversations, messages and reactions. There is no global user search or public people directory.
-- Local pause, block and report controls.
+- Local pause and block controls. Reporting a profile also hides it from discovery and removes its local match/conversation; reports are not sent to a moderation team.
 - Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
 ## Everyday quality-of-life improvements in 0.26.0
