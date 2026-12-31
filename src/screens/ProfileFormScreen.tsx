@@ -95,6 +95,11 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   const [promptQuestion, setPromptQuestion] = useState(initialProfile?.promptQuestion ?? profilePrompts[0]);
   const [promptAnswer, setPromptAnswer] = useState(initialProfile?.promptAnswer ?? "");
   const [photoUri, setPhotoUri] = useState(initialProfile?.photoUri);
+  const [relationshipIntent, setRelationshipIntent] = useState<UserProfile["relationshipIntent"]>(initialProfile?.relationshipIntent ?? "longTerm");
+  const [smoking, setSmoking] = useState<NonNullable<UserProfile["lifestyle"]>["smoking"]>(initialProfile?.lifestyle?.smoking ?? "no");
+  const [drinking, setDrinking] = useState<NonNullable<UserProfile["lifestyle"]>["drinking"]>(initialProfile?.lifestyle?.drinking ?? "sometimes");
+  const [exercise, setExercise] = useState<NonNullable<UserProfile["lifestyle"]>["exercise"]>(initialProfile?.lifestyle?.exercise ?? "sometimes");
+  const [children, setChildren] = useState<NonNullable<UserProfile["lifestyle"]>["children"]>(initialProfile?.lifestyle?.children ?? "unsure");
   const [isPicking, setIsPicking] = useState(false);
   const calculatedAgePreview = getAgeFromBirthDate(birthDate);
 
@@ -180,6 +185,8 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
       promptQuestion,
       promptAnswer: promptAnswer.trim(),
       photoUri,
+      relationshipIntent,
+      lifestyle: { smoking, drinking, exercise, children },
     });
   };
 
@@ -342,6 +349,45 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
             <Text style={styles.question}>{promptQuestion}</Text>
             <TextInput value={promptAnswer} onChangeText={setPromptAnswer} placeholder="Skriv svaret ditt…" placeholderTextColor={colors.subtle} style={[styles.input, styles.answer]} multiline maxLength={180} />
           </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>HVA DU SER ETTER</Text>
+          <Text style={styles.label}>RELASJONSINTENSJON</Text>
+          <View style={styles.optionsWrap}>
+            {([
+              ["longTerm", "Et seriøst forhold"],
+              ["open", "Åpen for mulighetene"],
+              ["friends", "Nye bekjentskaper"],
+              ["unsure", "Usikker ennå"],
+            ] as const).map(([value, label]) => (
+              <Pressable key={value} onPress={() => setRelationshipIntent(value)} style={[styles.option, relationshipIntent === value && styles.optionSelected]} accessibilityRole="button" accessibilityState={{ selected: relationshipIntent === value }}>
+                <Text style={[styles.optionText, relationshipIntent === value && styles.optionTextSelected]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.helper}>Det gjør det enklere å finne mennesker som ønsker noe av det samme.</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>LITT OM LIVSSTILEN DIN</Text>
+          {([
+            { title: "RØYKING", value: smoking, setter: setSmoking, options: [["no", "Nei"], ["sometimes", "Av og til"], ["yes", "Ja"]] },
+            { title: "ALKOHOL", value: drinking, setter: setDrinking, options: [["no", "Drikker ikke"], ["sometimes", "Sosialt"], ["yes", "Ofte"]] },
+            { title: "TRENING", value: exercise, setter: setExercise, options: [["often", "Ofte"], ["sometimes", "Av og til"], ["rarely", "Sjelden"]] },
+            { title: "BARN", value: children, setter: setChildren, options: [["have", "Har barn"], ["want", "Ønsker barn"], ["dontWant", "Ønsker ikke"], ["unsure", "Usikker"]] },
+          ] as const).map((item) => (
+            <View style={styles.field} key={item.title}>
+              <Text style={styles.label}>{item.title}</Text>
+              <View style={styles.optionsWrap}>
+                {item.options.map(([value, label]) => (
+                  <Pressable key={value} onPress={() => item.setter(value as never)} style={[styles.option, item.value === value && styles.optionSelected]} accessibilityRole="button" accessibilityState={{ selected: item.value === value }}>
+                    <Text style={[styles.optionText, item.value === value && styles.optionTextSelected]}>{label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
         </View>
 
         <Pressable onPress={submit} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} accessibilityRole="button">
