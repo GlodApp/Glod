@@ -1,5 +1,7 @@
 export type UserProfile = {
   name: string;
+  /** Birth date entered as DD.MM.YYYY. Optional only for compatibility with older local test profiles. */
+  birthDate?: string;
   age: number;
   city: string;
   bio: string;
