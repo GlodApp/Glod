@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -44,10 +45,10 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
       <Text style={styles.eyebrow}>TA DEN FØRSTE SETNINGEN</Text>
       <Text style={styles.title}>Chat</Text>
       <Text style={styles.subtitle}>Samtalene dine samles her.</Text>
-      <View style={styles.testNotice}><Text style={styles.noticeText}>LOKAL DEMO · Meldinger sendes ikke til ekte personer.</Text></View>
+      <View style={styles.testNotice}><Ionicons name="information-circle-outline" size={16} color={colors.terracotta} /><Text style={styles.noticeText}>Lokal demochat · Meldinger sendes ikke til ekte personer.</Text></View>
       {matches.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptySymbol}>○</Text>
+          <View style={styles.emptyIcon}><Ionicons name="chatbubble-ellipses-outline" size={33} color={colors.terracotta} /></View>
           <Text style={styles.emptyTitle}>Ingen samtaler ennå</Text>
           <Text style={styles.emptyBody}>Når du får en match i testmiljøet, kan du åpne en demochat her.</Text>
         </View>
@@ -60,7 +61,7 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
                 <Text style={styles.name}>{match.profile.name}</Text>
                 <Text style={styles.preview} numberOfLines={1}>{match.messages[match.messages.length - 1]?.text ?? "Start samtalen"}</Text>
               </View>
-              <Text style={styles.chevron}>›</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.terracotta} />
             </Pressable>
           ))}
         </View>
@@ -137,10 +138,10 @@ const styles = StyleSheet.create({
   eyebrow: { color: colors.terracotta, fontSize: 9, fontWeight: "700", letterSpacing: 1.7 },
   title: { color: colors.cream, fontSize: typography.display, lineHeight: 46, fontWeight: "600", letterSpacing: -1.5, marginTop: 9 },
   subtitle: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  testNotice: { borderRadius: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 12, marginTop: 22 },
+  testNotice: { flexDirection: "row", alignItems: "center", gap: 9, borderRadius: 11, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 12, marginTop: 22 },
   noticeText: { color: colors.subtle, fontSize: 9, lineHeight: 15, letterSpacing: 0.3 },
   empty: { alignItems: "center", paddingHorizontal: 24, paddingTop: 80 },
-  emptySymbol: { color: colors.terracotta, fontSize: 54 },
+  emptyIcon: { width: 76, height: 76, borderRadius: 38, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", marginBottom: 2 },
   emptyTitle: { color: colors.cream, fontSize: 21, fontWeight: "600", marginTop: 18 },
   emptyBody: { color: colors.muted, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 8 },
   list: { marginTop: 22, gap: 9 },
@@ -148,7 +149,6 @@ const styles = StyleSheet.create({
   chatText: { flex: 1 },
   name: { color: colors.cream, fontSize: 14, fontWeight: "700" },
   preview: { color: colors.muted, fontSize: 11, marginTop: 5 },
-  chevron: { color: colors.terracotta, fontSize: 27 },
   pressed: { opacity: 0.76 },
   conversation: { flex: 1, paddingTop: 12 },
   conversationHeader: { height: 64, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: 10 },
