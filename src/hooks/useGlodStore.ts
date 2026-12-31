@@ -96,22 +96,26 @@ export function useGlodStore() {
   }, []);
 
   const sendMessage = useCallback((matchId: string, text: string) => {
-    const cleanText = text.trim();
+    const cleanText = text.trim().slice(0, 1000);
     if (!cleanText) return;
+    const createdAt = Date.now();
     const message: ChatMessage = {
-      id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+      id: createdAt + "-" + Math.random().toString(36).slice(2, 8),
       text: cleanText,
       sender: "me",
-      createdAt: Date.now(),
+      createdAt,
     };
-    setData((current) => ({
-      ...current,
-      matches: current.matches.map((match) =>
-        match.id === matchId
-          ? { ...match, messages: [...match.messages, message] }
-          : match,
-      ),
-    }));
+    setData((current) => {
+      if (!current.matches.some((match) => match.id === matchId)) return current;
+      return {
+        ...current,
+        matches: current.matches.map((match) =>
+          match.id === matchId
+            ? { ...match, messages: [...match.messages, message] }
+            : match,
+        ),
+      };
+    });
   }, []);
 
   const toggleReaction = useCallback((matchId: string, messageId: string, reaction: string) => {
