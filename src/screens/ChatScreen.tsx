@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import {
   KeyboardAvoidingView,
@@ -22,12 +22,37 @@ type Props = {
   onSend: (matchId: string, text: string) => void;
 };
 
+function getLastActivity(match: LocalMatch): number {
+  return match.messages[match.messages.length - 1]?.createdAt ?? match.matchedAt;
+}
+
+function formatActivity(timestamp: number): string {
+  const elapsed = Math.max(0, Date.now() - timestamp);
+  if (elapsed < 60_000) return "Nå";
+  if (elapsed < 3_600_000) return `${Math.floor(elapsed / 60_000)} min`;
+  if (elapsed < 86_400_000) return `${Math.floor(elapsed / 3_600_000)} t`;
+  return new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short" }).format(timestamp);
+}
+
 export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: Props) {
+  const [search, setSearch] = useState("");
   const selected = matches.find((match) => match.id === selectedMatchId) ?? null;
 
   useEffect(() => {
     if (selectedMatchId && !selected) onSelectMatch(null);
   }, [selectedMatchId, selected, onSelectMatch]);
+
+  const orderedMatches = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("nb-NO");
+    return [...matches]
+      .filter((match) => {
+        if (!query) return true;
+        const lastMessage = match.messages[match.messages.length - 1]?.text ?? "";
+        return match.profile.name.toLocaleLowerCase("nb-NO").includes(query) ||
+          lastMessage.toLocaleLowerCase("nb-NO").includes(query);
+      })
+      .sort((a, b) => getLastActivity(b) - getLastActivity(a));
+  }, [matches, search]);
 
   if (selected) {
     return (
@@ -41,43 +66,83 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.headingRow}>
-        <Text style={styles.title}>Chat</Text>
+        <View>
+          <Text style={styles.eyebrow}>INNBOKS</Text>
+          <Text style={styles.title}>Samtaler</Text>
+        </View>
         <View style={styles.countBadge}>
-          <Ionicons name="chatbubble-ellipses" size={14} color={colors.terracotta} />
+          <Ionicons name="chatbubble-ellipses" size={14} color={colors.lilac} />
           <Text style={styles.count}>{matches.length}</Text>
         </View>
       </View>
+
+      {matches.length > 0 ? (
+        <View style={styles.searchBox}>
+          <Ionicons name="search" size={17} color={colors.subtle} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Søk i samtalene"
+            placeholderTextColor={colors.subtle}
+            style={styles.searchInput}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+            accessibilityLabel="Søk i samtalene"
+          />
+        </View>
+      ) : null}
+
       {matches.length === 0 ? (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
-            <Ionicons name="chatbubble-ellipses" size={30} color={colors.terracotta} />
+            <Ionicons name="chatbubble-ellipses" size={30} color={colors.lilac} />
           </View>
-          <Text style={styles.emptyTitle}>Samtalene starter her</Text>
-          <Text style={styles.emptyBody}>Match med en profil for å åpne en samtale.</Text>
+          <Text style={styles.emptyTitle}>Her begynner praten</Text>
+          <Text style={styles.emptyBody}>Når du matcher med noen, dukker samtalen opp her. Matcher og samtaler har hver sin plass.</Text>
+        </View>
+      ) : orderedMatches.length === 0 ? (
+        <View style={styles.noSearchResults}>
+          <Ionicons name="search-outline" size={22} color={colors.subtle} />
+          <Text style={styles.noSearchText}>Ingen samtaler med det navnet eller innholdet.</Text>
         </View>
       ) : (
         <View style={styles.list}>
-          {matches.map((match) => (
-            <Pressable
-              key={match.id}
-              onPress={() => onSelectMatch(match.id)}
-              style={({ pressed }) => [styles.chatRow, pressed && styles.pressed]}
-              accessibilityRole="button"
-            >
-              <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={58} />
-              <View style={styles.chatText}>
-                <Text style={styles.name}>{match.profile.name}</Text>
-                <Text style={styles.preview} numberOfLines={1}>
-                  {match.messages[match.messages.length - 1]?.text ?? "Start samtalen"}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
-            </Pressable>
-          ))}
+          {orderedMatches.map((match, index) => {
+            const lastMessage = match.messages[match.messages.length - 1];
+            return (
+              <Pressable
+                key={match.id}
+                onPress={() => onSelectMatch(match.id)}
+                style={({ pressed }) => [styles.chatRow, pressed && styles.pressed]}
+                accessibilityRole="button"
+              >
+                <View style={styles.avatarWrap}>
+                  <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={58} />
+                  <View style={styles.avatarRing} />
+                </View>
+                <View style={styles.chatText}>
+                  <View style={styles.nameLine}>
+                    <Text style={styles.name}>{match.profile.name}</Text>
+                    <Text style={styles.time}>{formatActivity(getLastActivity(match))}</Text>
+                  </View>
+                  <Text style={styles.preview} numberOfLines={1}>
+                    {lastMessage?.sender === "me" ? "Du: " : ""}{lastMessage?.text ?? "Start samtalen"}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={17} color={colors.subtle} />
+                {index < orderedMatches.length - 1 ? null : null}
+              </Pressable>
+            );
+          })}
         </View>
       )}
+      <Text style={styles.demoNote}>Lokale demosamtaler · Ikke sendt til andre</Text>
     </ScrollView>
   );
 }
@@ -93,7 +158,7 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
   const scrollRef = useRef<ScrollViewInstance | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 140);
     return () => clearTimeout(timer);
   }, [match.messages.length]);
 
@@ -109,21 +174,24 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
     <KeyboardAvoidingView
       style={styles.conversation}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 62 : 0}
+      keyboardVerticalOffset={0}
     >
       <View style={styles.conversationHeader}>
         <Pressable
           onPress={onBack}
           style={styles.backButton}
           accessibilityRole="button"
-          accessibilityLabel="Tilbake til samtalelisten"
+          accessibilityLabel="Tilbake til innboksen"
         >
           <Ionicons name="chevron-back" size={23} color={colors.cream} />
         </Pressable>
-        <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={43} />
+        <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={42} />
         <View style={styles.conversationPerson}>
           <Text style={styles.conversationName}>{match.profile.name}</Text>
-          <Text style={styles.demoLabel}>DEMO</Text>
+          <Text style={styles.demoLabel}>DEMO-SAMTALE</Text>
+        </View>
+        <View style={styles.headerSpark}>
+          <Ionicons name="sparkles" size={16} color={colors.terracotta} />
         </View>
       </View>
 
@@ -135,20 +203,22 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
         keyboardDismissMode="interactive"
         onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
       >
-        <View style={styles.profileIntro}>
-          <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={78} />
-          <Text style={styles.profileName}>{match.profile.name}, {match.profile.age}</Text>
-          <Text style={styles.profileCity}>{match.profile.city}</Text>
-          <Text style={styles.profileBio}>{match.profile.bio}</Text>
-        </View>
-        <View style={styles.dateDivider}>
+        <View style={styles.matchDivider}>
           <View style={styles.dateLine} />
-          <Text style={styles.dateLabel}>I DAG</Text>
+          <Text style={styles.dateLabel}>MATCHET MED {match.profile.name.toLocaleUpperCase("nb-NO")}</Text>
           <View style={styles.dateLine} />
         </View>
         {match.messages.map((item) => (
-          <View key={item.id} style={[styles.bubble, item.sender === "me" ? styles.myBubble : styles.theirBubble]}>
-            <Text style={[styles.bubbleText, item.sender === "me" && styles.myBubbleText]}>{item.text}</Text>
+          <View
+            key={item.id}
+            style={[styles.bubble, item.sender === "me" ? styles.myBubble : styles.theirBubble]}
+          >
+            <Text style={[styles.bubbleText, item.sender === "me" && styles.myBubbleText]}>
+              {item.text}
+            </Text>
+            <Text style={[styles.messageTime, item.sender === "me" && styles.myMessageTime]}>
+              {new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit" }).format(item.createdAt)}
+            </Text>
           </View>
         ))}
       </ScrollView>
@@ -164,7 +234,8 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
           maxLength={1000}
           textAlignVertical="center"
           blurOnSubmit={false}
-          accessibilityLabel="Melding"
+          onFocus={() => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }))}
+          accessibilityLabel="Skriv en melding"
         />
         <Pressable
           onPress={submit}
@@ -185,43 +256,52 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 22, paddingBottom: 30, flexGrow: 1 },
-  headingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 19 },
+  content: { paddingTop: 20, paddingBottom: 28, flexGrow: 1 },
+  headingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 18 },
+  eyebrow: { color: colors.lilac, fontSize: 8, fontWeight: "900", letterSpacing: 1.7, marginBottom: 4 },
   title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.6 },
   countBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 8 },
   count: { color: colors.cream, fontSize: 11, fontWeight: "800" },
+  searchBox: { minHeight: 47, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 15, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, marginBottom: 13 },
+  searchInput: { flex: 1, minWidth: 0, color: colors.cream, fontSize: 12, paddingVertical: 9 },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 34, paddingBottom: 60 },
-  emptyIcon: { width: 82, height: 82, borderRadius: 28, backgroundColor: colors.terracottaSoft, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", transform: [{ rotate: "7deg" }] },
+  emptyIcon: { width: 82, height: 82, borderRadius: 28, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", transform: [{ rotate: "7deg" }] },
   emptyTitle: { color: colors.cream, fontSize: 21, fontWeight: "800", marginTop: 22, letterSpacing: -0.5 },
-  emptyBody: { color: colors.muted, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 7 },
-  list: { gap: 10 },
-  chatRow: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 21, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 13 },
+  emptyBody: { color: colors.muted, fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
+  noSearchResults: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10, paddingBottom: 45 },
+  noSearchText: { color: colors.muted, fontSize: 11, textAlign: "center", lineHeight: 17 },
+  list: { gap: 8 },
+  chatRow: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 19, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 12 },
+  avatarWrap: { position: "relative" },
+  avatarRing: { position: "absolute", top: -3, left: -3, right: -3, bottom: -3, borderRadius: 20, borderWidth: 1, borderColor: colors.lilac, opacity: 0.45 },
   chatText: { flex: 1, minWidth: 0 },
+  nameLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
   name: { color: colors.cream, fontSize: 14, fontWeight: "800" },
-  preview: { color: colors.muted, fontSize: 11, marginTop: 6 },
+  time: { color: colors.subtle, fontSize: 8, fontWeight: "700" },
+  preview: { color: colors.muted, fontSize: 10, marginTop: 6, lineHeight: 15 },
+  demoNote: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 17 },
   pressed: { opacity: 0.76, transform: [{ scale: 0.99 }] },
   conversation: { flex: 1, minHeight: 0, paddingTop: 2 },
   conversationHeader: { height: 61, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: 10 },
   backButton: { width: 30, height: 44, alignItems: "center", justifyContent: "center" },
   conversationPerson: { flex: 1 },
   conversationName: { color: colors.cream, fontSize: 14, fontWeight: "800" },
-  demoLabel: { color: colors.terracotta, fontSize: 8, fontWeight: "900", letterSpacing: 1.1, marginTop: 3 },
+  demoLabel: { color: colors.terracotta, fontSize: 7, fontWeight: "900", letterSpacing: 1.1, marginTop: 3 },
+  headerSpark: { width: 34, height: 34, borderRadius: 12, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
   messages: { flex: 1, minHeight: 0 },
-  messageContent: { paddingTop: 19, paddingBottom: 22, gap: 10, flexGrow: 1 },
-  profileIntro: { alignItems: "center", paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
-  profileName: { color: colors.cream, fontSize: 18, fontWeight: "800", marginTop: 11 },
-  profileCity: { color: colors.muted, fontSize: 11, marginTop: 3 },
-  profileBio: { color: colors.muted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 9 },
-  dateDivider: { flexDirection: "row", alignItems: "center", gap: 11, marginVertical: 5 },
+  messageContent: { paddingTop: 15, paddingBottom: 18, gap: 10, flexGrow: 1 },
+  matchDivider: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 7 },
   dateLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
-  dateLabel: { color: colors.subtle, fontSize: 8, fontWeight: "800", letterSpacing: 1.2 },
-  bubble: { maxWidth: "82%", paddingHorizontal: 15, paddingVertical: 11, borderRadius: 18 },
+  dateLabel: { color: colors.subtle, fontSize: 7, fontWeight: "900", letterSpacing: 0.7 },
+  bubble: { maxWidth: "84%", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 7, borderRadius: 18 },
   myBubble: { backgroundColor: colors.terracotta, alignSelf: "flex-end", borderBottomRightRadius: 6 },
   theirBubble: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, alignSelf: "flex-start", borderBottomLeftRadius: 6 },
   bubbleText: { color: colors.cream, fontSize: 13, lineHeight: 19 },
   myBubbleText: { color: colors.ink, fontWeight: "600" },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: 9, paddingTop: 10, paddingBottom: 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  messageInput: { flex: 1, minHeight: 46, maxHeight: 116, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 12, color: colors.cream, fontSize: 13 },
+  messageTime: { color: colors.subtle, fontSize: 7, alignSelf: "flex-end", marginTop: 3 },
+  myMessageTime: { color: "rgba(33,19,23,0.62)" },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: 9, paddingTop: 10, paddingBottom: Platform.OS === "ios" ? 7 : 9, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.background },
+  messageInput: { flex: 1, minHeight: 46, maxHeight: 112, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 12, color: colors.cream, fontSize: 13 },
   sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.terracotta, alignItems: "center", justifyContent: "center" },
   sendButtonDisabled: { opacity: 0.4 },
 });
