@@ -149,6 +149,10 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
     const cleanBio = bio.trim();
     const calculatedAge = getAgeFromBirthDate(birthDate);
 
+    if (!photoUri?.trim() || photoFailed) {
+      Alert.alert("Profilbilde mangler", "Velg et profilbilde som kan vises før du oppretter eller lagrer profilen.");
+      return;
+    }
     if (cleanName.length < 2) {
       Alert.alert("Legg inn fornavnet ditt", "Navnet må inneholde minst to tegn.");
       return;
@@ -232,12 +236,12 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
                 {photoFailed ? "Bildet kunne ikke lastes inn" : "Legg til et profilbilde"}
               </Text>
               <Text style={styles.photoHint}>
-                {photoFailed ? "Trykk her for å velge et annet bilde" : "Du kan også gjøre dette senere"}
+                {photoFailed ? "Trykk her for å velge et annet bilde" : "Minst ett bilde er påkrevd for profilen din."}
               </Text>
             </View>
           )}
           <View style={styles.photoBadge}>
-            <Text style={styles.photoBadgeText}>{isPicking ? "ÅPNER…" : photoUri ? "ENDRE BILDE" : "VALGFRITT"}</Text>
+            <Text style={styles.photoBadgeText}>{isPicking ? "ÅPNER…" : photoUri ? "ENDRE BILDE" : "PÅKREVD"}</Text>
           </View>
         </Pressable>
         {photoUri ? (
