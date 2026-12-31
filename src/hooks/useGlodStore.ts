@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AppStore, ChatMessage, DemoProfile, UserProfile } from "../types";
+import type { AppStore, ChatMessage, DemoProfile, UserProfile } from "../types";
 import { emptyAppStore, loadAppStore, saveAppStore } from "../storage/appStorage";
 
 export function useGlodStore() {
