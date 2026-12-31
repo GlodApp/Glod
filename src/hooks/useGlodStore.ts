@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AppStore, ChatMessage, DemoProfile, UserProfile } from "../types";
-import { emptyAppStore, loadAppStore, saveAppStore } from "../storage/appStorage";
+import { emptyAppStore } from "../storage/appStorage";
+import { localGlodRepository } from "../services/repositories/LocalGlodRepository";
 
 export function useGlodStore() {
   const [data, setData] = useState<AppStore>(emptyAppStore);
@@ -9,7 +10,8 @@ export function useGlodStore() {
 
   useEffect(() => {
     let active = true;
-    loadAppStore()
+    localGlodRepository
+      .load()
       .then((stored) => {
         if (active) setData(stored);
       })
@@ -26,7 +28,7 @@ export function useGlodStore() {
 
   useEffect(() => {
     if (!isReady) return;
-    saveAppStore(data).catch(() => {
+    localGlodRepository.save(data).catch(() => {
       setStorageError("Endringene kunne ikke lagres på telefonen. Sjekk ledig lagringsplass.");
     });
   }, [data, isReady]);
