@@ -8,6 +8,9 @@ export const emptyAppStore: AppStore = {
   profile: null,
   seenProfileIds: [],
   matches: [],
+  blockedProfileIds: [],
+  reportedProfileIds: [],
+  discoveryPaused: false,
 };
 
 export async function loadAppStore(): Promise<AppStore> {
@@ -35,6 +38,9 @@ export async function loadAppStore(): Promise<AppStore> {
       (value): value is string => typeof value === "string",
     ),
     matches: parsed.matches as AppStore["matches"],
+    blockedProfileIds: "blockedProfileIds" in parsed && Array.isArray(parsed.blockedProfileIds) ? parsed.blockedProfileIds.filter((value): value is string => typeof value === "string") : [],
+    reportedProfileIds: "reportedProfileIds" in parsed && Array.isArray(parsed.reportedProfileIds) ? parsed.reportedProfileIds.filter((value): value is string => typeof value === "string") : [],
+    discoveryPaused: "discoveryPaused" in parsed && parsed.discoveryPaused === true,
   };
 }
 
