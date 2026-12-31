@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.10.0 — More personal profiles and conversation starters**
+**0.11.0 — Refined discovery and navigation UI**
 
-This milestone adds a more expressive profile flow, letting each person choose a conversation prompt and answer it in their own words.
+This milestone refines the discovery actions, photo-gallery controls, app header, tab navigation and chat inbox for a clearer, more contemporary iPhone experience.
 
 > Important: this is a local prototype. It has no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Your profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -140,3 +140,13 @@ Do not commit API keys, production credentials or real user data. Before product
 - Discovery cards support multiple demo photos with tap-to-advance navigation, progress markers and a photo counter.
 - Demo profile gallery images are explicitly fictional sample content.
 - Version bumped to 0.9.0; iOS build number 9.
+
+
+## GLØD 0.11.0
+
+- Refined the floating tab bar with clearer active-state contrast, improved touch targets and calmer spacing.
+- Polished the brand header proportions and badge spacing.
+- Improved chat inbox row spacing and message-preview readability.
+- Discovery like/pass actions now include concise labels as well as icons, improving clarity and accessibility.
+- Photo counter is positioned relative to the top of the profile image rather than a fixed offset near the card footer.
+- Version bumped to 0.11.0; iOS build number 11.
