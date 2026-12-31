@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.20.0 — Stability, recovery and UX polish**
+**0.21.0 — Stability, recovery and compile fixes**
 
-This release hardens local data loading, serializes persistence writes, improves discovery image and distance handling, and adds a recovery screen for unexpected rendering errors. Profile details that users have not explicitly supplied are no longer preselected by the form.
+This release hardens local data loading and persistence, improves discovery edge cases, removes assumptions from optional profile fields, adds a recovery boundary and resolves TypeScript errors surfaced by the first CI run.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -17,21 +17,20 @@ This release hardens local data loading, serializes persistence writes, improves
 - Fictional discovery profiles with age, distance and shared-interest filters, gallery navigation and daily pick.
 - Local demo matches, searchable chat inbox, messages and reactions.
 - Local pause, block and report controls.
-- Repository boundary with AsyncStorage implementation.
-- Provider-neutral backend contracts for future authentication, profiles, conversations, realtime messages and safety operations.
+- Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
-## Stability improvements in 0.20.0
+## Stability and correctness improvements
 
-- Validates and normalizes local profile, match, message and coordinate data before it reaches screens.
-- Ignores malformed records rather than allowing them to crash the interface.
-- Serializes AsyncStorage writes so older state cannot finish after and overwrite newer state.
-- Clears recoverable storage warnings after a subsequent successful write.
+- Validates and normalizes persisted profile, match, message and coordinate data before it reaches the screens.
+- Skips malformed persisted records rather than allowing unsafe shapes to crash the UI.
+- Serializes AsyncStorage writes so older operations cannot overwrite newer state.
+- Clears storage warnings after a subsequent successful write.
 - Resets image fallback state when moving between gallery photos.
-- Clamps the Haversine calculation against floating-point edge cases.
-- Displays sub-kilometre distances accurately instead of rounding them up to 1 km.
-- Leaves relationship intention and lifestyle options unselected until the user chooses them.
-- Removes duplicate interests while preserving the first spelling entered.
+- Clamps Haversine calculations against floating-point edge cases and displays sub-kilometre distances accurately.
+- Leaves relationship intention and lifestyle options unselected until explicitly provided by the user.
+- Deduplicates profile interests while preserving the first spelling entered.
 - Adds an app-level render error boundary with a retry action.
+- Fixes React Native style constants and an invalid icon name found by the CI TypeScript check.
 - Adds GitHub Actions validation for TypeScript and Expo dependency/configuration checks.
 
 ## Backend architecture
@@ -75,8 +74,8 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.20.0
+## GLØD 0.21.0
 
-- Version bumped to 0.20.0; iOS build number 20.
-- See Stability improvements above for the complete change summary.
-- GitHub Actions now runs the repository validation command on pushes to main/feature branches and on pull requests targeting main.
+- Version bumped to 0.21.0; iOS build number 21.
+- Corrected the TypeScript issues found by the newly added CI workflow.
+- The CI workflow checks type safety, Expo package compatibility and Expo project configuration on relevant GitHub events.
