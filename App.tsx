@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AppHeader } from "./src/components/AppHeader";
 import { TabBar } from "./src/components/TabBar";
@@ -34,7 +34,7 @@ function AppContent() {
   if (!store.isReady) {
     return (
       <SafeAreaView style={styles.loading} edges={["top", "bottom"]}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+        <StatusBar style="light" backgroundColor={colors.background} />
         <Text style={styles.loadingWordmark}>glød</Text>
         <ActivityIndicator color={colors.terracotta} />
         <Text style={styles.loadingText}>Gjør klart testmiljøet…</Text>
