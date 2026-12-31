@@ -22,6 +22,7 @@ import {
 type Props = {
   profiles: DemoProfile[];
   seenProfileIds: string[];
+  userInterests: string[];
   isPaused: boolean;
   notice: string | null;
   onPass: (profile: DemoProfile) => void;
@@ -67,6 +68,7 @@ function isWithinAgeRange(age: number, filters: DiscoveryFilters): boolean {
 export function DiscoverScreen({
   profiles,
   seenProfileIds,
+  userInterests,
   isPaused,
   notice,
   onPass,
@@ -123,8 +125,20 @@ export function DiscoverScreen({
       );
     }
 
+    const sharedCount = (item: DemoProfile) => item.interests.filter((interest) =>
+      userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO")),
+    ).length;
+    if (userCoordinates) {
+      result.sort((a, b) => {
+        const distanceDelta = (distances.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (distances.get(b.id) ?? Number.MAX_SAFE_INTEGER);
+        return Math.abs(distanceDelta) > 0.5 ? distanceDelta : sharedCount(b) - sharedCount(a);
+      });
+    } else {
+      result.sort((a, b) => sharedCount(b) - sharedCount(a));
+    }
+
     return result;
-  }, [distances, filters, unseenProfiles, userCoordinates]);
+  }, [distances, filters, unseenProfiles, userCoordinates, userInterests]);
 
   const profile = filteredProfiles[0] ?? null;
   const activeFilterCount =
@@ -395,6 +409,9 @@ export function DiscoverScreen({
             <View style={styles.demoDot} />
             <Text style={styles.demoLabel}>DEMO</Text>
           </View>
+          {profile.interests.some((interest) => userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO"))) ? (
+            <View style={styles.sharedBadge}><Ionicons name="sparkles" size={10} color={colors.ink} /><Text style={styles.sharedBadgeText}>FELLES INTERESSER</Text></View>
+          ) : null}
           <View style={styles.cardTopRight}>
             {distanceLabel ? (
               <View style={styles.distanceTag}>
@@ -431,6 +448,10 @@ export function DiscoverScreen({
               </View>
             ))}
           </View>
+          {(() => {
+            const shared = profile.interests.filter((interest) => userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO")));
+            return shared.length > 0 ? <Text style={styles.sharedHint}>Dere har {shared.length} {shared.length === 1 ? "interesse" : "interesser"} til felles: {shared.join(", ")}</Text> : null;
+          })()}
         </View>
       </Animated.View>
 
@@ -518,6 +539,8 @@ const styles = StyleSheet.create({
   demoTag: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 30, backgroundColor: "rgba(17,14,18,0.78)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)" },
   demoDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.terracotta },
   demoLabel: { color: colors.cream, fontSize: 8, fontWeight: "900", letterSpacing: 1.3 },
+  sharedBadge: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20, backgroundColor: colors.lilac },
+  sharedBadgeText: { color: colors.ink, fontSize: 7, fontWeight: "900", letterSpacing: 0.7 },
   distanceTag: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(17,14,18,0.78)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 7 },
   distanceText: { color: colors.cream, fontSize: 8, fontWeight: "800" },
   genderTag: { backgroundColor: "rgba(17,14,18,0.72)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 7 },
@@ -533,6 +556,7 @@ const styles = StyleSheet.create({
   locationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
   personCity: { color: colors.cream, opacity: 0.82, fontSize: 11 },
   bio: { color: colors.cream, fontSize: 12, lineHeight: 18, marginTop: 10 },
+  sharedHint: { color: "#E8C7B8", fontSize: 9, lineHeight: 14, marginTop: 8, fontWeight: "700" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 11 },
   chip: { backgroundColor: "rgba(255,246,238,0.14)", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
   chipText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
