@@ -51,6 +51,7 @@ export type ChatMessage = {
   text: string;
   sender: "me" | "them";
   createdAt: number;
+  reactions?: string[];
 };
 
 export type LocalMatch = {
