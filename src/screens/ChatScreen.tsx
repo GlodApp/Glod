@@ -170,6 +170,7 @@ function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
   const [message, setMessage] = useState("");
   const scrollRef = useRef<FlatList<ChatMessage> | null>(null);
   const shouldAutoScroll = useRef(true);
+  const lastSubmittedMessage = useRef<string | null>(null);
 
   useEffect(() => {
     shouldAutoScroll.current = true;
@@ -179,7 +180,8 @@ function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
 
   const submit = () => {
     const clean = message.trim();
-    if (!clean) return;
+    if (!clean || lastSubmittedMessage.current === clean) return;
+    lastSubmittedMessage.current = clean;
     shouldAutoScroll.current = true;
     onSend(clean);
     setMessage("");
@@ -263,7 +265,12 @@ function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
       <View style={styles.composer}>
         <TextInput
           value={message}
-          onChangeText={setMessage}
+          onChangeText={(value) => {
+            if (value !== lastSubmittedMessage.current) {
+              lastSubmittedMessage.current = null;
+            }
+            setMessage(value);
+          }}
           placeholder="Skriv en melding"
           placeholderTextColor={colors.subtle}
           style={styles.messageInput}
