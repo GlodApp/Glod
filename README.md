@@ -4,9 +4,9 @@ A Norwegian-first dating app prototype focused on personality, curiosity and mea
 
 ## Current milestone
 
-**0.22.0 — Stability and discovery refinements**
+**0.23.0 — Stability and chat performance**
 
-This release hardens local data loading and persistence, improves image fallbacks, and makes distance-first discovery ordering deterministic. Optional profile details remain opt-in.
+This release hardens local data loading and persistence, improves discovery ordering and image fallbacks, and changes conversation history to a virtualized list so longer chats render more efficiently.
 
 > GLØD remains a local prototype. There are no real accounts, backend, remote matching or real messaging. Every discovery profile is fictional demo content. Profile and test interactions are stored locally on the device using AsyncStorage.
 
@@ -19,20 +19,21 @@ This release hardens local data loading and persistence, improves image fallback
 - Local pause, block and report controls.
 - Repository boundary with AsyncStorage implementation and provider-neutral backend contracts.
 
-## Stability and correctness improvements
+## Stability and performance improvements
 
 - Validates and normalizes persisted profile, match, message and coordinate data before it reaches the screens.
 - Skips malformed persisted records rather than allowing unsafe shapes to crash the UI.
-- Deduplicates and trims interests when creating profiles and when normalizing previously saved data.
+- Trims and deduplicates profile interests when saving and when normalizing existing local data.
 - Serializes AsyncStorage writes so older operations cannot overwrite newer state.
 - Clears storage warnings after a subsequent successful write.
 - Resets image fallback state when moving between discovery gallery photos.
-- Adds fallback UI when a saved profile image or match detail image is unavailable.
+- Adds graceful image fallbacks in the discovery card, own profile and match detail view.
 - Clamps Haversine calculations against floating-point edge cases and displays sub-kilometre distances accurately.
 - Makes distance-first discovery ordering deterministic by sorting proximity groups before prioritizing shared interests.
 - Leaves relationship intention and lifestyle options unselected until explicitly provided by the user.
 - Adds an app-level render error boundary with a retry action.
-- Fixes React Native style constants and an invalid Ionicons name found by the CI TypeScript check.
+- Uses a virtualized FlatList for conversation history, reducing the amount of off-screen message UI rendered in long conversations.
+- Fixes React Native style constants and an invalid Ionicons name found by CI.
 - Adds GitHub Actions validation for TypeScript and Expo dependency/configuration checks.
 
 ## Backend architecture
@@ -76,10 +77,8 @@ Use the native development build; Expo Go is not required.
 
 A production backend must enforce authorization server-side, protect private photo storage, validate and rate-limit messages and reports, enforce block rules, and support account/data deletion. Never ship service-role credentials in the iOS app.
 
-## GLØD 0.22.0
+## GLØD 0.23.0
 
-- Version bumped to 0.22.0; iOS build number 22.
-- Discovery ranking now uses deterministic distance groups so shared interests only reorder profiles within a defined 0.5 km band.
-- Profile and match image areas now show graceful fallbacks when image URIs are unavailable.
-- Persisted interest lists are trimmed and deduplicated.
-- TypeScript/Expo validation is provided by the GitHub Actions workflow.
+- Version bumped to 0.23.0; iOS build number 23.
+- Conversation history now uses a virtualized list and shared date formatters.
+- Includes the stability, deterministic discovery ranking and image recovery improvements from 0.22.0.
