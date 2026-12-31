@@ -1,5 +1,6 @@
 export type Gender = "woman" | "man" | "nonBinary" | "preferNotToSay";
 export type LookingFor = "women" | "men";
+export type RelationshipIntent = "longTerm" | "open" | "friends" | "unsure";
 
 export type UserProfile = {
   name: string;
@@ -15,7 +16,7 @@ export type UserProfile = {
   promptQuestion?: string;
   promptAnswer: string;
   photoUri?: string;
-  relationshipIntent?: "longTerm" | "open" | "friends" | "unsure";
+  relationshipIntent?: RelationshipIntent;
   lifestyle?: {
     smoking?: "no" | "sometimes" | "yes";
     drinking?: "no" | "sometimes" | "yes";
@@ -42,6 +43,8 @@ export type DemoProfile = {
   prompt: string;
   promptAnswer: string;
   imageUrl: string;
+  /** Optional dating intention shown on discovery and match details. */
+  relationshipIntent?: RelationshipIntent;
   /** Additional fictional gallery images for the discovery-card prototype. */
   imageUrls?: string[];
 };
