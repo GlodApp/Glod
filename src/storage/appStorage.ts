@@ -6,6 +6,7 @@ import type {
   Gender,
   LocalMatch,
   LookingFor,
+  RelationshipIntent,
   UserProfile,
 } from "../types";
 
@@ -88,6 +89,11 @@ function isGender(value: unknown): value is Gender {
 
 function isLookingFor(value: unknown): value is LookingFor {
   return value === "women" || value === "men";
+}
+
+function isRelationshipIntent(value: unknown): value is RelationshipIntent {
+  return value === "longTerm" || value === "open" ||
+    value === "friends" || value === "unsure";
 }
 
 function cleanProfile(value: unknown): UserProfile | null {
@@ -196,6 +202,10 @@ function cleanDemoProfile(value: unknown): DemoProfile | null {
     promptAnswer: value.promptAnswer.trim(),
     imageUrl,
   };
+
+  if (isRelationshipIntent(value.relationshipIntent)) {
+    profile.relationshipIntent = value.relationshipIntent;
+  }
 
   if (Array.isArray(value.imageUrls)) {
     const gallery = value.imageUrls
