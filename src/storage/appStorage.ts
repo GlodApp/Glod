@@ -121,7 +121,9 @@ function cleanProfile(value: unknown): UserProfile | null {
   if (savedBirthDate && calculatedAge !== null) profile.birthDate = savedBirthDate;
   if (isGender(value.gender)) profile.gender = value.gender;
   if (isString(value.promptQuestion)) profile.promptQuestion = value.promptQuestion;
-  if (isString(value.photoUri)) profile.photoUri = value.photoUri;
+  if (isString(value.photoUri) && value.photoUri.trim()) {
+    profile.photoUri = value.photoUri;
+  }
 
   if (Array.isArray(value.lookingFor)) {
     profile.lookingFor = value.lookingFor.filter(isLookingFor);
