@@ -363,7 +363,7 @@ export function DiscoverScreen({
         {galleryImages.length > 1 ? (
           <>
             <View style={styles.photoProgress} pointerEvents="none">
-              {galleryImages.map((uri, index) => (
+              {galleryImages.map((_uri, index) => (
                 <View key={index} style={[styles.photoProgressTrack, index === activePhotoIndex && styles.photoProgressActive]} />
               ))}
             </View>
