@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 import * as ImagePicker from "expo-image-picker";
 import { colors, radius } from "../theme/tokens";
 import type { Gender, LookingFor, UserProfile } from "../types";
