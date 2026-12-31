@@ -439,7 +439,8 @@ export function DiscoverScreen({
           accessibilityRole="button"
           accessibilityLabel="Hopp over profil"
         >
-          <Ionicons name="close" size={30} color={colors.pass} />
+          <Ionicons name="close" size={25} color={colors.pass} />
+          <Text style={styles.actionLabel}>Pass</Text>
         </Pressable>
         <Pressable
           onPress={() => completeSwipe("like")}
@@ -447,7 +448,8 @@ export function DiscoverScreen({
           accessibilityRole="button"
           accessibilityLabel="Lik profilen"
         >
-          <Ionicons name="heart" size={25} color={colors.ink} />
+          <Ionicons name="heart" size={23} color={colors.ink} />
+          <Text style={styles.likeActionLabel}>Liker</Text>
         </Pressable>
       </View>
       <Text style={styles.testFootnote}>Fiktive testprofiler · Avstander regnes fra bysentrum</Text>
@@ -497,7 +499,7 @@ const styles = StyleSheet.create({
   photoTapZone: { width: "50%", justifyContent: "center", alignItems: "flex-start", paddingLeft: 9 },
   photoTapRight: { alignItems: "flex-end", paddingLeft: 0, paddingRight: 9 },
   photoArrow: { width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(17,14,18,0.42)", alignItems: "center", justifyContent: "center" },
-  photoCount: { position: "absolute", bottom: 151, right: 13, zIndex: 4, backgroundColor: "rgba(17,14,18,0.58)", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
+  photoCount: { position: "absolute", top: 34, right: 13, zIndex: 4, backgroundColor: "rgba(17,14,18,0.58)", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
   photoCountText: { color: colors.cream, fontSize: 8, fontWeight: "800" },
   cardTopRow: { position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   cardTopRight: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -527,10 +529,12 @@ const styles = StyleSheet.create({
   promptCopy: { flex: 1 },
   promptLabel: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 0.6 },
   promptAnswer: { color: colors.cream, fontSize: 11, lineHeight: 17, marginTop: 4 },
-  actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 13 },
-  actionButton: { width: 57, height: 57, borderRadius: 29, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 16, marginTop: 13 },
+  actionButton: { width: 76, height: 62, borderRadius: 22, alignItems: "center", justifyContent: "center", gap: 1, borderWidth: 1 },
   passButton: { borderColor: "#644A4F", backgroundColor: colors.surfaceRaised },
-  likeButton: { borderColor: colors.terracotta, backgroundColor: colors.terracotta, width: 64, height: 64, borderRadius: 32, shadowColor: colors.terracotta, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  likeButton: { borderColor: colors.terracotta, backgroundColor: colors.terracotta, width: 82, height: 66, borderRadius: 23, shadowColor: colors.terracotta, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  actionLabel: { color: colors.cream, fontSize: 9, fontWeight: "800", letterSpacing: 0.2 },
+  likeActionLabel: { color: colors.ink, fontSize: 9, fontWeight: "900", letterSpacing: 0.2 },
   pressed: { transform: [{ scale: 0.93 }], opacity: 0.86 },
   testFootnote: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 8 },
   secondaryFilterButton: { flexDirection: "row", gap: 7, alignItems: "center", padding: 12, marginTop: 17 },
