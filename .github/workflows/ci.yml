@@ -1,14 +1,10 @@
 name: GLØD validation
 
 concurrency:
-  group: glod-validation-${{ github.workflow }}-${{ github.ref }}
+  group: glod-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 on:
-  push:
-    branches:
-      - main
-      - feature/design-foundation-0.2.0
   pull_request:
     branches:
       - main
