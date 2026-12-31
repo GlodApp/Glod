@@ -106,7 +106,7 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
         <View style={styles.finishedIcon}>
           <Ionicons name="sparkles-outline" size={33} color={colors.terracotta} />
         </View>
-        <Text style={styles.finishedTitle}>Du er à jour.</Text>
+        <Text style={styles.finishedTitle}>Bunken er tom.</Text>
         <Text style={styles.finishedBody}>
           Det finnes ingen flere demo-profiler i denne bunken. Start på nytt eller endre hvem du vil møte.
         </Text>
