@@ -2,14 +2,14 @@
   "expo": {
     "name": "GLØD",
     "slug": "glod-ios",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "glod",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "no.glodapp.ios",
-      "buildNumber": "7"
+      "buildNumber": "8"
     },
     "plugins": [
       [
