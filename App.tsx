@@ -8,6 +8,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AppHeader } from "./src/components/AppHeader";
+import { AppErrorBoundary } from "./src/components/AppErrorBoundary";
 import { TabBar } from "./src/components/TabBar";
 import type { Tab } from "./src/components/TabBar";
 import { demoProfiles } from "./src/data/demoProfiles";
@@ -171,7 +172,9 @@ function AppContent() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AppContent />
+      <AppErrorBoundary>
+        <AppContent />
+      </AppErrorBoundary>
     </SafeAreaProvider>
   );
 }
