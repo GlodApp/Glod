@@ -13,7 +13,7 @@ import {
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import * as Location from "expo-location";
 import { colors, radius, typography } from "../theme/tokens";
-import type { DemoProfile } from "../types";
+import type { DemoProfile, RelationshipIntent } from "../types";
 import {
   DiscoveryFilterSheet,
   type DiscoveryFilters,
@@ -32,6 +32,13 @@ type Props = {
 
 type SwipeDecision = "like" | "pass";
 type Coordinates = { latitude: number; longitude: number };
+
+const relationshipIntentLabels: Record<RelationshipIntent, string> = {
+  longTerm: "Seriøst forhold",
+  open: "Åpen for å se hvor det går",
+  friends: "Nye bekjentskaper",
+  unsure: "Usikker ennå",
+};
 
 const initialFilters: DiscoveryFilters = {
   minAge: 18,
@@ -505,6 +512,12 @@ export function DiscoverScreen({
             <Ionicons name="location-outline" size={14} color={colors.cream} />
             <Text style={styles.personCity}>{profile.city}</Text>
           </View>
+          {profile.relationshipIntent ? (
+            <View style={styles.intentRow}>
+              <Ionicons name="heart-outline" size={12} color={colors.terracotta} />
+              <Text style={styles.intentText}>{relationshipIntentLabels[profile.relationshipIntent]}</Text>
+            </View>
+          ) : null}
           <Text style={styles.bio}>{profile.bio}</Text>
           <View style={styles.chips}>
             {profile.interests.map((interest) => (
@@ -621,6 +634,8 @@ const styles = StyleSheet.create({
   personAge: { fontWeight: "500", color: "#E6D8C6" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
   personCity: { color: colors.cream, opacity: 0.82, fontSize: 11 },
+  intentRow: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, marginTop: 6, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 12, backgroundColor: "rgba(230,126,100,0.16)" },
+  intentText: { color: "#F0C0B2", fontSize: 9, fontWeight: "800" },
   bio: { color: colors.cream, fontSize: 12, lineHeight: 18, marginTop: 10 },
   sharedHint: { color: "#E8C7B8", fontSize: 9, lineHeight: 14, marginTop: 8, fontWeight: "700" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 11 },
