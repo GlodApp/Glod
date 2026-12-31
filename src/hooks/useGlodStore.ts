@@ -110,6 +110,25 @@ export function useGlodStore() {
     }));
   }, []);
 
+  const blockProfile = useCallback((profileId: string) => {
+    setData((current) => ({
+      ...current,
+      blockedProfileIds: [...new Set([...(current.blockedProfileIds ?? []), profileId])],
+      matches: current.matches.filter((match) => match.id !== profileId),
+    }));
+  }, []);
+
+  const reportProfile = useCallback((profileId: string) => {
+    setData((current) => ({
+      ...current,
+      reportedProfileIds: [...new Set([...(current.reportedProfileIds ?? []), profileId])],
+    }));
+  }, []);
+
+  const setDiscoveryPaused = useCallback((paused: boolean) => {
+    setData((current) => ({ ...current, discoveryPaused: paused }));
+  }, []);
+
   const restartDiscovery = useCallback(() => {
     setData((current) => ({ ...current, seenProfileIds: [] }));
   }, []);
@@ -132,6 +151,9 @@ export function useGlodStore() {
     likeProfile,
     sendMessage,
     toggleReaction,
+    blockProfile,
+    reportProfile,
+    setDiscoveryPaused,
     restartDiscovery,
     resetDemo,
     resetEverything,
