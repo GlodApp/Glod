@@ -276,6 +276,21 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
                 </Pressable>
               );
             })}
+            <Pressable
+              onPress={() => setLookingFor((current) =>
+                current.length === 2 ? [] : ["women", "men"],
+              )}
+              accessibilityRole="button"
+              accessibilityState={{ selected: lookingFor.length === 2 }}
+              style={[styles.option, lookingFor.length === 2 && styles.optionSelected]}
+            >
+              <Ionicons
+                name={lookingFor.length === 2 ? "checkmark-circle" : "people-outline"}
+                size={16}
+                color={lookingFor.length === 2 ? "#1A100D" : colors.muted}
+              />
+              <Text style={[styles.optionText, lookingFor.length === 2 && styles.optionTextSelected]}>Begge deler</Text>
+            </Pressable>
           </View>
           <Text style={styles.helper}>Velg én eller begge. GLØD viser bare profiler som passer med valget ditt.</Text>
         </View>
