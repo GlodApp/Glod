@@ -28,20 +28,11 @@ function AppContent() {
 
   const eligibleProfiles = useMemo(() => {
     const preferences = store.data.profile?.lookingFor;
-    // Profiles without saved preferences must complete profile setup first.
     if (!preferences?.length) return [];
     return demoProfiles.filter((profile) =>
       preferences.includes(profile.gender === "man" ? "men" : "women"),
     );
   }, [store.data.profile?.lookingFor]);
-
-  const unseenProfiles = useMemo(
-    () => eligibleProfiles.filter(
-      (profile) => !store.data.seenProfileIds.includes(profile.id),
-    ),
-    [eligibleProfiles, store.data.seenProfileIds],
-  );
-  const nextProfile = unseenProfiles[0] ?? null;
 
   if (!store.isReady) {
     return (
@@ -114,6 +105,10 @@ function AppContent() {
     );
   }
 
+  // The conversation view gets the full available height: the floating tab bar
+  // is intentionally hidden while a specific chat is open.
+  const isConversationOpen = activeTab === "Chat" && selectedMatchId !== null;
+
   return (
     <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
       <StatusBar style="light" />
@@ -127,9 +122,8 @@ function AppContent() {
         <View style={styles.content}>
           {activeTab === "Oppdag" ? (
             <DiscoverScreen
-              key={nextProfile?.id ?? "discover-finished"}
-              profile={nextProfile}
-              remaining={unseenProfiles.length}
+              profiles={eligibleProfiles}
+              seenProfileIds={store.data.seenProfileIds}
               notice={matchNotice}
               onPass={handlePass}
               onLike={handleLike}
@@ -160,7 +154,9 @@ function AppContent() {
             />
           ) : null}
         </View>
-        <TabBar activeTab={activeTab} onChange={handleTabChange} />
+        {!isConversationOpen ? (
+          <TabBar activeTab={activeTab} onChange={handleTabChange} />
+        ) : null}
       </View>
     </SafeAreaView>
   );
@@ -177,7 +173,7 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   shell: { flex: 1, paddingHorizontal: 22 },
-  content: { flex: 1 },
+  content: { flex: 1, minHeight: 0 },
   loading: { flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", gap: 16 },
   loadingWordmark: { color: colors.cream, fontSize: 42, fontWeight: "700", letterSpacing: -2 },
   loadingText: { color: colors.muted, fontSize: 12 },
