@@ -30,9 +30,10 @@ function AppContent() {
     const preferences = store.data.profile?.lookingFor;
     if (!preferences?.length) return [];
     return demoProfiles.filter((profile) =>
-      preferences.includes(profile.gender === "man" ? "men" : "women"),
+      preferences.includes(profile.gender === "man" ? "men" : "women") &&
+      !(store.data.blockedProfileIds ?? []).includes(profile.id),
     );
-  }, [store.data.profile?.lookingFor]);
+  }, [store.data.profile?.lookingFor, store.data.blockedProfileIds]);
 
   if (!store.isReady) {
     return (
@@ -124,6 +125,7 @@ function AppContent() {
             <DiscoverScreen
               profiles={eligibleProfiles}
               seenProfileIds={store.data.seenProfileIds}
+              isPaused={store.data.discoveryPaused ?? false}
               notice={matchNotice}
               onPass={handlePass}
               onLike={handleLike}
@@ -149,6 +151,8 @@ function AppContent() {
             <ProfileScreen
               profile={store.data.profile}
               matchCount={store.data.matches.length}
+              discoveryPaused={store.data.discoveryPaused ?? false}
+              onToggleDiscoveryPaused={() => store.setDiscoveryPaused(!(store.data.discoveryPaused ?? false))}
               onSave={store.saveProfile}
               onResetDemo={store.resetDemo}
               onResetEverything={resetEverything}
