@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -41,8 +41,52 @@ function getConversationStarters(name: string, interests: string[], shared: stri
 export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onReport }: Props) {
   const [selected, setSelected] = useState<LocalMatch | null>(null);
   const [failedImages, setFailedImages] = useState<string[]>([]);
+  const [detailPhotoIndex, setDetailPhotoIndex] = useState(0);
+  const [detailPhotoFailed, setDetailPhotoFailed] = useState(false);
 
-  const closeDetails = () => setSelected(null);
+  const selectedMatch = selected
+    ? matches.find((match) => match.id === selected.id) ?? null
+    : null;
+  const detailPhotoUris = selectedMatch
+    ? (selectedMatch.profile.imageUrls?.filter((uri) => uri.trim().length > 0) ?? [])
+    : [];
+  const detailPhotos = detailPhotoUris.length > 0
+    ? detailPhotoUris
+    : selectedMatch?.profile.imageUrl.trim()
+      ? [selectedMatch.profile.imageUrl]
+      : [];
+  const activeDetailPhoto = detailPhotos[
+    Math.min(detailPhotoIndex, Math.max(0, detailPhotos.length - 1))
+  ];
+
+  useEffect(() => {
+    if (selected && !selectedMatch) {
+      setSelected(null);
+      setDetailPhotoIndex(0);
+      setDetailPhotoFailed(false);
+    }
+  }, [selected, selectedMatch]);
+
+  useEffect(() => {
+    setDetailPhotoIndex(0);
+    setDetailPhotoFailed(false);
+  }, [selected?.id]);
+
+  useEffect(() => {
+    setDetailPhotoFailed(false);
+  }, [detailPhotoIndex]);
+
+  const closeDetails = () => {
+    setSelected(null);
+    setDetailPhotoIndex(0);
+    setDetailPhotoFailed(false);
+  };
+  const showPreviousDetailPhoto = () => {
+    setDetailPhotoIndex((current) => Math.max(0, current - 1));
+  };
+  const showNextDetailPhoto = () => {
+    setDetailPhotoIndex((current) => Math.min(detailPhotos.length - 1, current + 1));
+  };
   const startConversation = () => {
     if (!selected) return;
     const matchId = selected.id;
@@ -183,21 +227,59 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
               <View style={styles.detailHandle} />
               <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.detailContent}>
                 <View style={styles.detailHero}>
-                  {failedImages.includes(selected.id) ? (
+                  {activeDetailPhoto && !detailPhotoFailed ? (
+                    <Image
+                      key={activeDetailPhoto}
+                      source={{ uri: activeDetailPhoto }}
+                      style={styles.detailPhoto}
+                      resizeMode="cover"
+                      onError={() => setDetailPhotoFailed(true)}
+                      accessibilityLabel={`Bilde ${detailPhotoIndex + 1} av ${detailPhotos.length} av ${selected.profile.name}`}
+                    />
+                  ) : (
                     <View style={styles.photoFallback}>
                       <Text style={styles.fallbackInitial}>{selected.profile.name.slice(0, 1)}</Text>
                     </View>
-                  ) : (
-                    <Image
-                      source={{ uri: selected.profile.imageUrl }}
-                      style={styles.detailPhoto}
-                      resizeMode="cover"
-                      onError={() => setFailedImages((current) =>
-                        current.includes(selected.id) ? current : [...current, selected.id],
-                      )}
-                    />
                   )}
                   <View style={styles.detailShade} />
+                  {detailPhotos.length > 1 ? (
+                    <>
+                      <View style={styles.detailPhotoProgress} pointerEvents="none">
+                        {detailPhotos.map((uri, index) => (
+                          <View
+                            key={uri + index}
+                            style={[
+                              styles.detailPhotoProgressTrack,
+                              index === detailPhotoIndex && styles.detailPhotoProgressActive,
+                            ]}
+                          />
+                        ))}
+                      </View>
+                      <Pressable
+                        onPress={showPreviousDetailPhoto}
+                        disabled={detailPhotoIndex === 0}
+                        style={[styles.detailPhotoArrow, styles.detailPhotoArrowLeft, detailPhotoIndex === 0 && styles.detailPhotoArrowDisabled]}
+                        accessibilityRole="button"
+                        accessibilityLabel="Forrige bilde"
+                        accessibilityState={{ disabled: detailPhotoIndex === 0 }}
+                      >
+                        <Ionicons name="chevron-back" size={19} color={colors.cream} />
+                      </Pressable>
+                      <Pressable
+                        onPress={showNextDetailPhoto}
+                        disabled={detailPhotoIndex >= detailPhotos.length - 1}
+                        style={[styles.detailPhotoArrow, styles.detailPhotoArrowRight, detailPhotoIndex >= detailPhotos.length - 1 && styles.detailPhotoArrowDisabled]}
+                        accessibilityRole="button"
+                        accessibilityLabel="Neste bilde"
+                        accessibilityState={{ disabled: detailPhotoIndex >= detailPhotos.length - 1 }}
+                      >
+                        <Ionicons name="chevron-forward" size={19} color={colors.cream} />
+                      </Pressable>
+                      <View style={styles.detailPhotoCount} accessibilityLiveRegion="polite">
+                        <Text style={styles.detailPhotoCountText}>{detailPhotoIndex + 1} / {detailPhotos.length}</Text>
+                      </View>
+                    </>
+                  ) : null}
                   <Pressable onPress={closeDetails} style={styles.detailClose} accessibilityRole="button" accessibilityLabel="Lukk">
                     <Ionicons name="close" size={21} color={colors.cream} />
                   </Pressable>
@@ -350,7 +432,16 @@ const styles = StyleSheet.create({
   detailHero: { height: 250, marginHorizontal: 13, borderRadius: 21, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.surfaceRaised },
   detailPhoto: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   detailShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(10,7,11,0.35)" },
-  detailClose: { position: "absolute", top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(16,14,18,0.78)", alignItems: "center", justifyContent: "center" },
+  detailPhotoProgress: { position: "absolute", top: 10, left: 11, right: 58, zIndex: 2, flexDirection: "row", gap: 4 },
+  detailPhotoProgressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: "rgba(255,246,238,0.45)" },
+  detailPhotoProgressActive: { backgroundColor: colors.cream },
+  detailPhotoArrow: { position: "absolute", top: "45%", zIndex: 3, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(16,14,18,0.68)", alignItems: "center", justifyContent: "center" },
+  detailPhotoArrowLeft: { left: 9 },
+  detailPhotoArrowRight: { right: 9 },
+  detailPhotoArrowDisabled: { opacity: 0.35 },
+  detailPhotoCount: { position: "absolute", top: 24, right: 12, zIndex: 3, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: "rgba(16,14,18,0.68)" },
+  detailPhotoCountText: { color: colors.cream, fontSize: 8, fontWeight: "800" },
+  detailClose: { position: "absolute", top: 12, right: 12, zIndex: 4, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(16,14,18,0.78)", alignItems: "center", justifyContent: "center" },
   detailHeroText: { paddingHorizontal: 17, paddingBottom: 17 },
   detailName: { color: colors.cream, fontSize: 27, fontWeight: "900", letterSpacing: -0.7 },
   detailBody: { paddingHorizontal: 20, paddingTop: 16 },
