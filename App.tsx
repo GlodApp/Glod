@@ -81,7 +81,7 @@ function AppContent() {
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "left", "right", "bottom"]}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+      <StatusBar style="light" />
       <View style={styles.shell}>
         <AppHeader />
         {store.storageError ? (
