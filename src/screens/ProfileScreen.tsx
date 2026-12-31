@@ -142,7 +142,8 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
               <Ionicons name="chatbubble-ellipses" size={15} color={colors.terracotta} />
             </View>
             <View style={styles.answerCopy}>
-              <Text style={styles.answerLabel}>ET LITE SVAR OM MEG</Text>
+              <Text style={styles.answerLabel}>JEG BLIR GJERNE SPURT OM</Text>
+              <Text style={styles.answerQuestion}>{profile.promptQuestion ?? "En liten ting som alltid gjør dagen bedre"}</Text>
               <Text style={styles.answer}>{profile.promptAnswer}</Text>
             </View>
           </View>
@@ -215,7 +216,8 @@ const styles = StyleSheet.create({
   promptIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.terracottaSoft, alignItems: "center", justifyContent: "center" },
   answerCopy: { flex: 1 },
   answerLabel: { color: colors.terracotta, fontSize: 8, letterSpacing: 1.1, fontWeight: "900" },
-  answer: { color: colors.cream, fontSize: 12, lineHeight: 19, marginTop: 5 },
+  answerQuestion: { color: colors.cream, fontSize: 13, lineHeight: 19, fontWeight: "800", marginTop: 5 },
+  answer: { color: colors.muted, fontSize: 11, lineHeight: 18, marginTop: 5 },
   stats: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, marginTop: 11, minHeight: 84, flexDirection: "row", alignItems: "center" },
   stat: { flex: 1, alignItems: "center", gap: 3 },
   statIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
