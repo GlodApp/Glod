@@ -95,11 +95,11 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   const [promptQuestion, setPromptQuestion] = useState(initialProfile?.promptQuestion ?? profilePrompts[0]);
   const [promptAnswer, setPromptAnswer] = useState(initialProfile?.promptAnswer ?? "");
   const [photoUri, setPhotoUri] = useState(initialProfile?.photoUri);
-  const [relationshipIntent, setRelationshipIntent] = useState<UserProfile["relationshipIntent"]>(initialProfile?.relationshipIntent ?? "longTerm");
-  const [smoking, setSmoking] = useState<NonNullable<UserProfile["lifestyle"]>["smoking"]>(initialProfile?.lifestyle?.smoking ?? "no");
-  const [drinking, setDrinking] = useState<NonNullable<UserProfile["lifestyle"]>["drinking"]>(initialProfile?.lifestyle?.drinking ?? "sometimes");
-  const [exercise, setExercise] = useState<NonNullable<UserProfile["lifestyle"]>["exercise"]>(initialProfile?.lifestyle?.exercise ?? "sometimes");
-  const [children, setChildren] = useState<NonNullable<UserProfile["lifestyle"]>["children"]>(initialProfile?.lifestyle?.children ?? "unsure");
+  const [relationshipIntent, setRelationshipIntent] = useState<UserProfile["relationshipIntent"]>(initialProfile?.relationshipIntent);
+  const [smoking, setSmoking] = useState<NonNullable<UserProfile["lifestyle"]>["smoking"]>(initialProfile?.lifestyle?.smoking);
+  const [drinking, setDrinking] = useState<NonNullable<UserProfile["lifestyle"]>["drinking"]>(initialProfile?.lifestyle?.drinking);
+  const [exercise, setExercise] = useState<NonNullable<UserProfile["lifestyle"]>["exercise"]>(initialProfile?.lifestyle?.exercise);
+  const [children, setChildren] = useState<NonNullable<UserProfile["lifestyle"]>["children"]>(initialProfile?.lifestyle?.children);
   const [isPicking, setIsPicking] = useState(false);
   const calculatedAgePreview = getAgeFromBirthDate(birthDate);
 
@@ -181,7 +181,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
       lookingFor,
       city: cleanCity,
       bio: cleanBio,
-      interests: interests.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 8),
+      interests: Array.from(new Map(interests.split(",").map((item) => item.trim()).filter(Boolean).map((item) => [item.toLocaleLowerCase("nb-NO"), item])).values()).slice(0, 8),
       promptQuestion,
       promptAnswer: promptAnswer.trim(),
       photoUri,
@@ -353,6 +353,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>HVA DU SER ETTER</Text>
+          <Text style={styles.helper}>Valgfritt – velg bare det som beskriver det du ønsker.</Text>
           <Text style={styles.label}>RELASJONSINTENSJON</Text>
           <View style={styles.optionsWrap}>
             {([
@@ -371,6 +372,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>LITT OM LIVSSTILEN DIN</Text>
+          <Text style={styles.helper}>Alle feltene er valgfrie. Ubesvarte felt vises ikke som opplysninger på profilen.</Text>
           {([
             { title: "RØYKING", value: smoking, setter: setSmoking, options: [["no", "Nei"], ["sometimes", "Av og til"], ["yes", "Ja"]] },
             { title: "ALKOHOL", value: drinking, setter: setDrinking, options: [["no", "Drikker ikke"], ["sometimes", "Sosialt"], ["yes", "Ofte"]] },
