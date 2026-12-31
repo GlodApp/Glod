@@ -53,12 +53,12 @@ export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onR
   const reportSelected = () => {
     if (!selected) return;
     const target = selected;
-    Alert.alert("Rapporter profil?", "Dette registreres bare lokalt i testappen. Ingen modereringsteam mottar rapporten ennå.", [
+    Alert.alert("Rapporter profil?", "Rapporten lagres bare lokalt i testappen. Profilen skjules fra Oppdag og fjernes fra Matcher og Chat på denne enheten. Ingen modereringsteam mottar rapporten ennå.", [
       { text: "Avbryt", style: "cancel" },
       { text: "Rapporter", style: "destructive", onPress: () => {
         onReport(target.id);
         setSelected(null);
-        Alert.alert("Rapport registrert lokalt", "I den ferdige tjenesten skal rapporter sendes til moderering for vurdering.");
+        Alert.alert("Profil skjult", "Profilen vises ikke lenger i Oppdag, Matcher eller Chat på denne enheten.");
       } },
     ]);
   };
