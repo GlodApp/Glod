@@ -286,7 +286,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
               <TextInput value={city} onChangeText={setCity} placeholder="By eller sted" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} returnKeyType="next" />
             </View>
           </View>
-          <Text style={styles.helper}>{calculatedAgePreview !== null ? `Beregnet alder: ${calculatedAgePreview} år` : birthDate.length === 8 ? "Kontroller fødselsdatoen." : "Skriv fødselsdatoen med åtte siffer. Den formateres automatisk."}</Text>
+          <Text style={styles.helper}>{calculatedAgePreview !== null ? `Beregnet alder: ${calculatedAgePreview} år` : getBirthDateDigits(birthDate).length === 8 ? "Kontroller fødselsdatoen." : "Skriv fødselsdatoen med åtte siffer. Den formateres automatisk."}</Text>
         </View>
 
         <View style={styles.section}>
