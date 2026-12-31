@@ -1,37 +1,41 @@
-# GLØD backend boundary
+# GLØD backend architecture
 
-GLØD 0.18.0 introduces a persistence boundary so UI and state management do not
-need to depend directly on AsyncStorage or a future backend vendor.
+## Milestone 0.19.0
 
-## Current state
+This milestone defines provider-neutral contracts for authentication, profiles,
+conversations and safety. It does not connect a backend provider and does not
+change the app's local demo behavior.
 
-- The app still uses the local AsyncStorage repository.
-- There is no remote database, authentication, account creation, realtime
-  messaging, image upload, or server-side moderation in this milestone.
-- Existing local profile and demo data remain on the device.
-- AsyncStorage is not encrypted and must not be treated as secure storage for
-  sensitive production data.
+## Contracts
 
-## Remote backend requirements
+- auth/AuthRepository.ts: session restoration, sign-in, sign-up, sign-out,
+  password reset and account deletion.
+- repositories/RemoteDomainRepositories.ts: authenticated profile operations,
+  discovery, conversations, realtime message subscription, blocking and reports.
+- repositories/GlodRepository.ts: current local app-state persistence boundary.
+- repositories/LocalGlodRepository.ts: current AsyncStorage adapter.
 
-A production implementation must provide, at minimum:
+## Security rules for implementations
 
-1. Account registration, sign-in, sign-out, session restoration and account
-   deletion.
-2. Server-authorized profile read/write operations and private photo storage.
-3. Like/match creation with server-side rules and duplicate protection.
-4. Realtime or reliably synchronized conversations with authorization checks.
-5. Block/report enforcement and a moderation workflow.
-6. Data export/deletion, retention rules, abuse controls and auditability.
+- The backend must derive the current user from its verified session.
+- Never authorize a read or write based on a client-provided owner/user ID.
+- Enforce conversation membership and block rules on the server.
+- Validate and rate-limit messages, reports, authentication and discovery.
+- Store profile photos in private object storage and issue short-lived access URLs.
+- Keep service-role/admin secrets on trusted server infrastructure only.
+- Account deletion must cascade or schedule deletion of profile, media, messages
+  and related personal data according to the published retention policy.
+- Report submission must create a moderation case, not merely set a local flag.
 
-The remote adapter must implement explicit domain operations and must never
-trust client-supplied user IDs for authorization. Secrets and service-role
-credentials must never be shipped in the iOS app.
+## Not implemented yet
 
-## Configuration still required
+There is no live authentication, remote profile storage, realtime messaging,
+photo upload, server-side moderation or account deletion endpoint. The app still
+uses fictional profiles and local AsyncStorage data.
 
-Before a remote adapter can be enabled, the project owner must create and
-configure a backend project, provide public client configuration through the
-approved app configuration mechanism, define database policies and storage
-rules, and provision any server-side functions. The provider is intentionally
-not selected in this milestone.
+## Provider setup required
+
+Before implementation can be activated, choose a provider and create its
+project, configure iOS client credentials, define database schema and row-level
+authorization policies, set up private storage, and provision trusted server
+functions. Provider selection is intentionally not guessed in this milestone.
