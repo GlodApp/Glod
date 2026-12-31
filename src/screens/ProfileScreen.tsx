@@ -52,8 +52,8 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
 
   const confirmResetDemo = () => {
     Alert.alert(
-      "Nullstill demoen?",
-      "Dette fjerner testmatcher, meldinger og oppdagelseshistorikk. Profilen din beholdes.",
+      "Nullstill testdata?",
+      "Matcher, meldinger og oppdagelseshistorikk fjernes. Profilen beholdes.",
       [
         { text: "Avbryt", style: "cancel" },
         { text: "Nullstill", style: "destructive", onPress: onResetDemo },
@@ -63,7 +63,7 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
 
   const confirmDelete = () => {
     Alert.alert(
-      "Slett lokal testprofil?",
+      "Slett lokal profil?",
       "Profilen, matcher og meldinger slettes fra denne telefonen. Dette kan ikke angres.",
       [
         { text: "Avbryt", style: "cancel" },
@@ -76,117 +76,158 @@ export function ProfileScreen({ profile, matchCount, onSave, onResetDemo, onRese
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.eyebrow}>DETTE ER DEG</Text>
-      <Text style={styles.title}>Profil</Text>
-      <Text style={styles.subtitle}>Slik presenterer du deg i GLØD.</Text>
+      <View style={styles.headingRow}>
+        <Text style={styles.title}>Profil</Text>
+        <Pressable
+          onPress={() => setEditing(true)}
+          style={({ pressed }) => [styles.editIconButton, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Rediger profil"
+        >
+          <Ionicons name="create-outline" size={21} color={colors.cream} />
+        </Pressable>
+      </View>
 
       <View style={styles.profileCard}>
-        {profile.photoUri ? (
-          <Image source={{ uri: profile.photoUri }} style={styles.photo} />
-        ) : (
-          <View style={styles.photoFallback}>
-            <Text style={styles.initial}>{profile.name.slice(0, 1).toUpperCase()}</Text>
-          </View>
-        )}
-        <Text style={styles.name}>{profile.name}, {profile.age}</Text>
-        <View style={styles.cityRow}>
-          <Ionicons name="location-outline" size={14} color={colors.muted} />
-          <Text style={styles.city}>{profile.city}</Text>
-        </View>
-
-        <View style={styles.profileMeta}>
-          <View style={styles.metaItem}>
-            <Ionicons name="person-outline" size={14} color={colors.terracotta} />
-            <Text style={styles.metaText}>{profile.gender ? genderLabels[profile.gender] : "Kjønn ikke valgt"}</Text>
-          </View>
-          <View style={styles.metaItem}>
-            <Ionicons name="heart-outline" size={14} color={colors.terracotta} />
-            <Text style={styles.metaText}>{preferences || "Preferanser ikke valgt"}</Text>
+        <View style={styles.profileHero}>
+          {profile.photoUri ? (
+            <Image source={{ uri: profile.photoUri }} style={styles.photo} />
+          ) : (
+            <View style={styles.photoFallback}>
+              <Text style={styles.initial}>{profile.name.slice(0, 1).toUpperCase()}</Text>
+            </View>
+          )}
+          <View style={styles.heroText}>
+            <Text style={styles.name}>{profile.name}, {profile.age}</Text>
+            <View style={styles.cityRow}>
+              <Ionicons name="location-outline" size={14} color={colors.muted} />
+              <Text style={styles.city}>{profile.city}</Text>
+            </View>
+            <View style={styles.identityPill}>
+              <Ionicons name="person-outline" size={12} color={colors.terracotta} />
+              <Text style={styles.identityText}>{profile.gender ? genderLabels[profile.gender] : "Ikke valgt"}</Text>
+            </View>
           </View>
         </View>
 
+        <View style={styles.divider} />
+        <Text style={styles.sectionLabel}>SER ETTER</Text>
+        <View style={styles.chips}>
+          {(profile.lookingFor ?? []).map((value) => (
+            <View key={value} style={styles.preferenceChip}>
+              <Ionicons name="heart" size={11} color={colors.terracotta} />
+              <Text style={styles.chipText}>{preferenceLabels[value]}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={[styles.sectionLabel, styles.bioLabel]}>OM MEG</Text>
         <Text style={styles.bio}>{profile.bio}</Text>
+
         {profile.interests.length > 0 ? (
-          <View style={styles.chips}>
-            {profile.interests.map((interest) => (
-              <View key={interest} style={styles.chip}>
-                <Text style={styles.chipText}>{interest}</Text>
-              </View>
-            ))}
-          </View>
+          <>
+            <Text style={[styles.sectionLabel, styles.bioLabel]}>INTERESSER</Text>
+            <View style={styles.chips}>
+              {profile.interests.map((interest) => (
+                <View key={interest} style={styles.chip}>
+                  <Text style={styles.chipText}>{interest}</Text>
+                </View>
+              ))}
+            </View>
+          </>
         ) : null}
+
         {profile.promptAnswer ? (
           <View style={styles.answerCard}>
-            <Text style={styles.answerLabel}>EN LITEN TING SOM GJØR DAGEN BEDRE</Text>
-            <Text style={styles.answer}>{profile.promptAnswer}</Text>
+            <View style={styles.promptIcon}>
+              <Ionicons name="chatbubble-ellipses" size={15} color={colors.terracotta} />
+            </View>
+            <View style={styles.answerCopy}>
+              <Text style={styles.answerLabel}>ET LITE SVAR OM MEG</Text>
+              <Text style={styles.answer}>{profile.promptAnswer}</Text>
+            </View>
           </View>
         ) : null}
       </View>
 
       <View style={styles.stats}>
         <View style={styles.stat}>
-          <Ionicons name="heart" size={17} color={colors.terracotta} />
+          <View style={styles.statIcon}><Ionicons name="heart" size={15} color={colors.terracotta} /></View>
           <Text style={styles.statValue}>{matchCount}</Text>
-          <Text style={styles.statLabel}>TESTMATCHER</Text>
+          <Text style={styles.statLabel}>MATCHER</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.stat}>
-          <Ionicons name="phone-portrait-outline" size={17} color={colors.terracotta} />
-          <Text style={styles.statValue}>Lokal</Text>
+          <View style={styles.statIcon}><Ionicons name="phone-portrait-outline" size={15} color={colors.lilac} /></View>
+          <Text style={styles.statValue}>På enheten</Text>
           <Text style={styles.statLabel}>LAGRING</Text>
         </View>
       </View>
 
       <Pressable onPress={() => setEditing(true)} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} accessibilityRole="button">
-        <Ionicons name="create-outline" size={18} color="#1A100D" />
+        <Ionicons name="create-outline" size={18} color={colors.ink} />
         <Text style={styles.primaryText}>Rediger profilen</Text>
       </Pressable>
-      <Pressable onPress={confirmResetDemo} style={styles.secondaryButton} accessibilityRole="button">
-        <Ionicons name="refresh-outline" size={17} color={colors.muted} />
-        <Text style={styles.secondaryText}>Nullstill demodata</Text>
-      </Pressable>
-      <Pressable onPress={confirmDelete} style={styles.deleteButton} accessibilityRole="button">
-        <Ionicons name="trash-outline" size={15} color="#C57A69" />
-        <Text style={styles.deleteText}>Slett lokal testprofil</Text>
-      </Pressable>
-      <Text style={styles.disclaimer}>Dette er en prototype. Profilen er ikke publisert og er ikke synlig for andre.</Text>
+      <View style={styles.utilityCard}>
+        <Pressable onPress={confirmResetDemo} style={styles.utilityRow} accessibilityRole="button">
+          <View style={styles.utilityIcon}><Ionicons name="refresh-outline" size={17} color={colors.muted} /></View>
+          <Text style={styles.utilityText}>Nullstill testdata</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
+        </Pressable>
+        <View style={styles.divider} />
+        <Pressable onPress={confirmDelete} style={styles.utilityRow} accessibilityRole="button">
+          <View style={styles.utilityIcon}><Ionicons name="trash-outline" size={17} color={colors.pass} /></View>
+          <Text style={styles.deleteText}>Slett lokal profil</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
+        </Pressable>
+      </View>
+      <Text style={styles.disclaimer}>Lokal testprofil · Ikke publisert</Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 27, paddingBottom: 30 },
-  eyebrow: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 1.7 },
-  title: { color: colors.cream, fontSize: typography.display, lineHeight: 46, fontWeight: "700", letterSpacing: -1.5, marginTop: 9 },
-  subtitle: { color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 4 },
-  profileCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, padding: 19, marginTop: 20 },
-  photo: { width: 104, height: 104, borderRadius: 30, backgroundColor: colors.surfaceRaised, marginBottom: 17 },
-  photoFallback: { width: 104, height: 104, borderRadius: 30, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center", marginBottom: 17 },
-  initial: { color: colors.terracotta, fontSize: 41, fontWeight: "800" },
-  name: { color: colors.cream, fontSize: 25, fontWeight: "800", letterSpacing: -0.6 },
-  cityRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 5 },
+  content: { paddingTop: 20, paddingBottom: 28 },
+  headingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.6 },
+  editIconButton: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  profileCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, padding: 17 },
+  profileHero: { flexDirection: "row", alignItems: "center", gap: 15 },
+  photo: { width: 104, height: 116, borderRadius: 22, backgroundColor: colors.surfaceRaised },
+  photoFallback: { width: 104, height: 116, borderRadius: 22, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
+  initial: { color: colors.terracotta, fontSize: 43, fontWeight: "900" },
+  heroText: { flex: 1, minWidth: 0 },
+  name: { color: colors.cream, fontSize: 22, lineHeight: 27, fontWeight: "900", letterSpacing: -0.7 },
+  cityRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
   city: { color: colors.muted, fontSize: 12 },
-  profileMeta: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 13 },
-  metaItem: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 18, backgroundColor: colors.background, paddingHorizontal: 10, paddingVertical: 7 },
-  metaText: { color: colors.muted, fontSize: 10, fontWeight: "600" },
-  bio: { color: colors.cream, fontSize: 13, lineHeight: 21, marginTop: 15 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 14 },
-  chip: { backgroundColor: colors.terracottaSoft, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
-  chipText: { color: colors.cream, fontSize: 10, fontWeight: "600" },
-  answerCard: { backgroundColor: colors.background, borderRadius: 13, padding: 14, marginTop: 17 },
-  answerLabel: { color: colors.terracotta, fontSize: 8, letterSpacing: 1.2, fontWeight: "800" },
-  answer: { color: colors.cream, fontSize: 13, lineHeight: 20, marginTop: 7 },
-  stats: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, marginTop: 12, minHeight: 83, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly" },
+  identityPill: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, borderRadius: 15, backgroundColor: colors.terracottaSoft, paddingHorizontal: 9, paddingVertical: 6, marginTop: 11 },
+  identityText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginVertical: 16 },
+  sectionLabel: { color: colors.subtle, fontSize: 8, fontWeight: "900", letterSpacing: 1.35, marginBottom: 9 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  preferenceChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 17, backgroundColor: colors.terracottaSoft, paddingHorizontal: 10, paddingVertical: 7 },
+  chip: { backgroundColor: colors.surfaceRaised, borderRadius: 17, paddingHorizontal: 10, paddingVertical: 7 },
+  chipText: { color: colors.cream, fontSize: 10, fontWeight: "700" },
+  bioLabel: { marginTop: 19 },
+  bio: { color: colors.cream, fontSize: 13, lineHeight: 21 },
+  answerCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: colors.background, borderRadius: 17, padding: 13, marginTop: 19 },
+  promptIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.terracottaSoft, alignItems: "center", justifyContent: "center" },
+  answerCopy: { flex: 1 },
+  answerLabel: { color: colors.terracotta, fontSize: 8, letterSpacing: 1.1, fontWeight: "900" },
+  answer: { color: colors.cream, fontSize: 12, lineHeight: 19, marginTop: 5 },
+  stats: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 20, marginTop: 11, minHeight: 84, flexDirection: "row", alignItems: "center" },
   stat: { flex: 1, alignItems: "center", gap: 3 },
-  statValue: { color: colors.cream, fontSize: 16, fontWeight: "800" },
-  statLabel: { color: colors.subtle, fontSize: 8, fontWeight: "800", letterSpacing: 1 },
-  statDivider: { width: 1, height: 38, backgroundColor: colors.line },
-  primaryButton: { minHeight: 54, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 18 },
-  primaryText: { color: "#1A100D", fontSize: 13, fontWeight: "800" },
-  secondaryButton: { minHeight: 49, borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", marginTop: 10 },
-  secondaryText: { color: colors.muted, fontSize: 12, fontWeight: "600" },
-  deleteButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingVertical: 15, marginTop: 4 },
-  deleteText: { color: "#C57A69", fontSize: 11, fontWeight: "600" },
-  disclaimer: { color: colors.subtle, fontSize: 9, lineHeight: 14, textAlign: "center", marginTop: 7, paddingHorizontal: 16 },
-  pressed: { opacity: 0.78 },
+  statIcon: { width: 29, height: 29, borderRadius: 10, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
+  statValue: { color: colors.cream, fontSize: 13, fontWeight: "800" },
+  statLabel: { color: colors.subtle, fontSize: 7, fontWeight: "900", letterSpacing: 1 },
+  statDivider: { width: 1, height: 42, backgroundColor: colors.line },
+  primaryButton: { minHeight: 54, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 13 },
+  primaryText: { color: colors.ink, fontSize: 13, fontWeight: "900" },
+  utilityCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingHorizontal: 13, marginTop: 11 },
+  utilityRow: { minHeight: 53, flexDirection: "row", alignItems: "center", gap: 10 },
+  utilityIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.surfaceRaised, alignItems: "center", justifyContent: "center" },
+  utilityText: { color: colors.muted, fontSize: 11, fontWeight: "600", flex: 1 },
+  deleteText: { color: colors.pass, fontSize: 11, fontWeight: "600", flex: 1 },
+  disclaimer: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 14 },
+  pressed: { opacity: 0.78, transform: [{ scale: 0.99 }] },
 });
