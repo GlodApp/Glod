@@ -30,11 +30,19 @@ function AppContent() {
   const eligibleProfiles = useMemo(() => {
     const preferences = store.data.profile?.lookingFor;
     if (!preferences?.length) return [];
+    const hiddenProfileIds = new Set([
+      ...(store.data.blockedProfileIds ?? []),
+      ...(store.data.reportedProfileIds ?? []),
+    ]);
     return demoProfiles.filter((profile) =>
       preferences.includes(profile.gender === "man" ? "men" : "women") &&
-      !(store.data.blockedProfileIds ?? []).includes(profile.id),
+      !hiddenProfileIds.has(profile.id),
     );
-  }, [store.data.profile?.lookingFor, store.data.blockedProfileIds]);
+  }, [
+    store.data.profile?.lookingFor,
+    store.data.blockedProfileIds,
+    store.data.reportedProfileIds,
+  ]);
 
   if (!store.isReady) {
     return (
