@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -23,42 +23,54 @@ type Props = {
   onRestart: () => void;
 };
 
+type SwipeDecision = "like" | "pass";
+
 export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onRestart }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
   const swipePosition = useRef(new Animated.ValueXY()).current;
   const { width, height } = useWindowDimensions();
-  const cardHeight = Math.min(570, Math.max(430, height * 0.55));
+  const cardHeight = Math.min(560, Math.max(385, height * 0.53));
+
+  const completeSwipe = useCallback((decision: SwipeDecision) => {
+    if (!profile) return;
+    const destinationX = decision === "like" ? width + 150 : -width - 150;
+    Animated.timing(swipePosition, {
+      toValue: { x: destinationX, y: 18 },
+      duration: 210,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (!finished) return;
+      if (decision === "like") onLike(profile);
+      else onPass(profile);
+    });
+  }, [onLike, onPass, profile, swipePosition, width]);
 
   const panResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => false,
     onMoveShouldSetPanResponder: (_event, gesture) =>
-      Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15,
+      Math.abs(gesture.dx) > 10 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.12,
     onMoveShouldSetPanResponderCapture: (_event, gesture) =>
-      Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15,
+      Math.abs(gesture.dx) > 10 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.12,
     onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_event, gesture) => {
-      swipePosition.setValue({ x: gesture.dx, y: gesture.dy * 0.14 });
+      swipePosition.setValue({ x: gesture.dx, y: gesture.dy * 0.12 });
     },
     onPanResponderRelease: (_event, gesture) => {
-      const like = gesture.dx > 110 || (gesture.dx > 35 && gesture.vx > 0.85);
-      const pass = gesture.dx < -110 || (gesture.dx < -35 && gesture.vx < -0.85);
-      if (like || pass) {
-        Animated.timing(swipePosition, {
-          toValue: { x: like ? width + 140 : -width - 140, y: gesture.dy * 0.2 },
-          duration: 190,
-          useNativeDriver: true,
-        }).start(({ finished }) => {
-          if (finished) {
-            if (like) onLike(profile!);
-            else onPass(profile!);
-          }
-        });
+      // Use the actual finger start/end positions to keep direction unambiguous:
+      // right (larger pageX) is LIKE; left (smaller pageX) is PASS.
+      const horizontalDistance = gesture.moveX - gesture.x0;
+      const rightFlick = horizontalDistance > 42 && gesture.vx > 0.75;
+      const leftFlick = horizontalDistance < -42 && gesture.vx < -0.75;
+      if (horizontalDistance > 96 || rightFlick) {
+        completeSwipe("like");
+      } else if (horizontalDistance < -96 || leftFlick) {
+        completeSwipe("pass");
       } else {
         Animated.spring(swipePosition, {
           toValue: { x: 0, y: 0 },
           useNativeDriver: true,
           friction: 7,
-          tension: 55,
+          tension: 62,
         }).start();
       }
     },
@@ -67,24 +79,24 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
         toValue: { x: 0, y: 0 },
         useNativeDriver: true,
         friction: 7,
-        tension: 55,
+        tension: 62,
       }).start();
     },
-  }), [onLike, onPass, profile, swipePosition, width]);
+  }), [completeSwipe, swipePosition]);
 
   const rotation = swipePosition.x.interpolate({
     inputRange: [-width, 0, width],
-    outputRange: ["-11deg", "0deg", "11deg"],
+    outputRange: ["-10deg", "0deg", "10deg"],
     extrapolate: "clamp",
   });
   const likeOpacity = swipePosition.x.interpolate({
-    inputRange: [0, 45, 145],
-    outputRange: [0, 0.5, 1],
+    inputRange: [0, 36, 120],
+    outputRange: [0, 0.65, 1],
     extrapolate: "clamp",
   });
   const passOpacity = swipePosition.x.interpolate({
-    inputRange: [-145, -45, 0],
-    outputRange: [1, 0.5, 0],
+    inputRange: [-120, -36, 0],
+    outputRange: [1, 0.65, 0],
     extrapolate: "clamp",
   });
 
@@ -92,39 +104,37 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
     return (
       <View style={styles.finished}>
         <View style={styles.finishedIcon}>
-          <Ionicons name="sparkles-outline" size={35} color={colors.terracotta} />
+          <Ionicons name="sparkles-outline" size={33} color={colors.terracotta} />
         </View>
-        <Text style={styles.eyebrow}>DU HAR SETT ALLE AKTUELLE PROFILER</Text>
-        <Text style={styles.finishedTitle}>Det var hele bunken.</Text>
+        <Text style={styles.finishedTitle}>Du er à jour.</Text>
         <Text style={styles.finishedBody}>
-          Vi har ikke flere demoprofiler som passer med valgene dine akkurat nå.
-          Du kan starte bunken på nytt eller justere hvem du ser etter i profilen din.
+          Det finnes ingen flere demo-profiler i denne bunken. Start på nytt eller endre hvem du vil møte.
         </Text>
         <Pressable onPress={onRestart} style={styles.restartButton} accessibilityRole="button">
-          <Text style={styles.restartText}>Start på nytt</Text>
+          <Ionicons name="refresh" size={17} color={colors.ink} />
+          <Text style={styles.restartText}>Start bunken på nytt</Text>
         </Pressable>
-        <Text style={styles.testFootnote}>Fiktive testprofiler · Ingen ekte brukere</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.topLine}>
-        <View style={styles.headingCopy}>
-          <Text style={styles.eyebrow}>MØT NOEN PÅ ORDENTLIG</Text>
-          <Text style={styles.title}>Oppdag</Text>
-          <Text style={styles.subtitle}>Kjemi starter med nysgjerrighet.</Text>
-        </View>
+        <Text style={styles.title}>Oppdag</Text>
         <View style={styles.countBadge}>
-          <Text style={styles.countNumber}>{remaining}</Text>
-          <Text style={styles.countText}>IGJEN</Text>
+          <Ionicons name="sparkles" size={13} color={colors.terracotta} />
+          <Text style={styles.countText}>{remaining} igjen</Text>
         </View>
       </View>
 
       {notice ? (
         <View style={styles.notice}>
-          <Ionicons name="heart-circle" size={20} color={colors.terracotta} />
+          <Ionicons name="heart-circle" size={19} color={colors.terracotta} />
           <Text style={styles.noticeText}>{notice}</Text>
         </View>
       ) : null}
@@ -153,7 +163,7 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
         <View style={styles.cardTopRow}>
           <View style={styles.demoTag}>
             <View style={styles.demoDot} />
-            <Text style={styles.demoLabel}>DEMO PROFIL</Text>
+            <Text style={styles.demoLabel}>DEMO</Text>
           </View>
           <View style={styles.genderTag}>
             <Text style={styles.genderText}>{profile.gender === "woman" ? "Kvinne" : "Mann"}</Text>
@@ -161,14 +171,16 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
         </View>
 
         <Animated.View style={[styles.swipeStamp, styles.likeStamp, { opacity: likeOpacity }]}>
-          <Text style={styles.likeStampText}>LIKES</Text>
+          <Text style={styles.likeStampText}>LIKE</Text>
         </Animated.View>
         <Animated.View style={[styles.swipeStamp, styles.passStamp, { opacity: passOpacity }]}>
-          <Text style={styles.passStampText}>HOPP OVER</Text>
+          <Text style={styles.passStampText}>PASS</Text>
         </Animated.View>
 
         <View style={styles.profileInfo}>
-          <Text style={styles.personName}>{profile.name}<Text style={styles.personAge}>, {profile.age}</Text></Text>
+          <Text style={styles.personName}>
+            {profile.name}<Text style={styles.personAge}>, {profile.age}</Text>
+          </Text>
           <View style={styles.locationRow}>
             <Ionicons name="location-outline" size={14} color={colors.cream} />
             <Text style={styles.personCity}>{profile.city}</Text>
@@ -184,91 +196,72 @@ export function DiscoverScreen({ profile, remaining, notice, onPass, onLike, onR
         </View>
       </Animated.View>
 
-      <Text style={styles.swipeHint}>SWIPE HØYRE FOR LIKE · VENSTRE FOR Å HOPPE OVER</Text>
-
       <View style={styles.actions}>
         <Pressable
-          onPress={() => onPass(profile)}
+          onPress={() => completeSwipe("pass")}
           style={({ pressed }) => [styles.actionButton, styles.passButton, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel="Hopp over profil"
         >
-          <Ionicons name="close" size={30} color={colors.cream} />
+          <Ionicons name="close" size={30} color={colors.pass} />
         </Pressable>
-        <View style={styles.actionCaption}>
-          <Text style={styles.actionCaptionText}>IKKE NÅ</Text>
-        </View>
-        <View style={styles.actionSpacer} />
-        <View style={styles.actionCaption}>
-          <Text style={styles.actionCaptionText}>INTERESSERT</Text>
-        </View>
         <Pressable
-          onPress={() => onLike(profile)}
+          onPress={() => completeSwipe("like")}
           style={({ pressed }) => [styles.actionButton, styles.likeButton, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel="Lik profilen"
         >
-          <Ionicons name="heart" size={25} color="#1A100D" />
+          <Ionicons name="heart" size={25} color={colors.ink} />
         </Pressable>
       </View>
-
-      <Text style={styles.testFootnote}>TESTMILJØ · Fiktive profiler og simulerte matcher.</Text>
+      <Text style={styles.testFootnote}>Fiktive testprofiler</Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 23, paddingBottom: 25 },
-  topLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 17 },
-  headingCopy: { flex: 1 },
-  eyebrow: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 1.7 },
-  title: { color: colors.cream, fontSize: typography.display, lineHeight: 46, fontWeight: "700", letterSpacing: -1.5, marginTop: 7 },
-  subtitle: { color: colors.muted, fontSize: 13, marginTop: 4 },
-  countBadge: { minWidth: 58, height: 58, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", marginLeft: 12 },
-  countNumber: { color: colors.cream, fontSize: 19, fontWeight: "800", lineHeight: 22 },
-  countText: { color: colors.subtle, fontSize: 7, fontWeight: "800", letterSpacing: 1 },
-  notice: { flexDirection: "row", gap: 9, alignItems: "center", backgroundColor: colors.terracottaSoft, borderRadius: 13, borderWidth: 1, borderColor: colors.line, padding: 12, marginBottom: 13 },
+  content: { paddingTop: 18, paddingBottom: 20 },
+  topLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
+  title: { color: colors.cream, fontSize: typography.display, lineHeight: 44, fontWeight: "800", letterSpacing: -1.7 },
+  countBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 },
+  countText: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+  notice: { flexDirection: "row", gap: 9, alignItems: "center", backgroundColor: colors.terracottaSoft, borderRadius: 13, borderWidth: 1, borderColor: colors.line, padding: 11, marginBottom: 12 },
   noticeText: { color: colors.cream, fontSize: 11, flex: 1, lineHeight: 16 },
-  card: { borderRadius: 26, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: "#413832", justifyContent: "flex-end", shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 7 },
+  card: { borderRadius: 27, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, justifyContent: "flex-end", shadowColor: "#000", shadowOpacity: 0.34, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
   cover: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   imageFallback: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceRaised },
-  fallbackInitial: { color: colors.terracotta, fontSize: 104, fontWeight: "700" },
-  imageShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(10,8,7,0.17)" },
-  cardTopRow: { position: "absolute", top: 16, left: 15, right: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  demoTag: { flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 30, backgroundColor: "rgba(17,16,15,0.82)", borderWidth: 1, borderColor: "rgba(244,235,221,0.17)" },
+  fallbackInitial: { color: colors.terracotta, fontSize: 104, fontWeight: "800" },
+  imageShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(12,9,12,0.13)" },
+  cardTopRow: { position: "absolute", top: 15, left: 15, right: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  demoTag: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 30, backgroundColor: "rgba(17,14,18,0.78)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)" },
   demoDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.terracotta },
-  demoLabel: { color: colors.cream, fontSize: 8, fontWeight: "800", letterSpacing: 1.2 },
-  genderTag: { backgroundColor: "rgba(17,16,15,0.72)", borderWidth: 1, borderColor: "rgba(244,235,221,0.15)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7 },
+  demoLabel: { color: colors.cream, fontSize: 8, fontWeight: "900", letterSpacing: 1.3 },
+  genderTag: { backgroundColor: "rgba(17,14,18,0.72)", borderWidth: 1, borderColor: "rgba(255,246,238,0.18)", borderRadius: 20, paddingHorizontal: 11, paddingVertical: 7 },
   genderText: { color: colors.cream, fontSize: 9, fontWeight: "700" },
-  swipeStamp: { position: "absolute", top: 78, borderWidth: 3, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 7 },
-  likeStamp: { left: 20, borderColor: "#8FC9A3", transform: [{ rotate: "-12deg" }] },
-  passStamp: { right: 20, borderColor: "#D28A79", transform: [{ rotate: "12deg" }] },
-  likeStampText: { color: "#A8E0B9", fontSize: 22, fontWeight: "900", letterSpacing: 2 },
-  passStampText: { color: "#E6A291", fontSize: 17, fontWeight: "900", letterSpacing: 1.2 },
-  profileInfo: { paddingHorizontal: 19, paddingBottom: 20, paddingTop: 82, backgroundColor: "rgba(17,16,15,0.84)" },
-  personName: { color: colors.cream, fontSize: 30, lineHeight: 36, fontWeight: "800", letterSpacing: -0.8 },
+  swipeStamp: { position: "absolute", top: 76, borderWidth: 3, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
+  likeStamp: { right: 18, borderColor: colors.like, transform: [{ rotate: "10deg" }] },
+  passStamp: { left: 18, borderColor: colors.pass, transform: [{ rotate: "-10deg" }] },
+  likeStampText: { color: colors.like, fontSize: 21, fontWeight: "900", letterSpacing: 2 },
+  passStampText: { color: colors.pass, fontSize: 21, fontWeight: "900", letterSpacing: 2 },
+  profileInfo: { paddingHorizontal: 19, paddingBottom: 19, paddingTop: 86, backgroundColor: "rgba(17,14,18,0.88)" },
+  personName: { color: colors.cream, fontSize: 30, lineHeight: 36, fontWeight: "800", letterSpacing: -0.9 },
   personAge: { fontWeight: "500", color: "#E6D8C6" },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
   personCity: { color: colors.cream, opacity: 0.82, fontSize: 12 },
   bio: { color: colors.cream, fontSize: 13, lineHeight: 20, marginTop: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 13 },
-  chip: { backgroundColor: "rgba(244,235,221,0.13)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
-  chipText: { color: colors.cream, fontSize: 10, fontWeight: "600" },
-  swipeHint: { color: colors.subtle, fontSize: 8, fontWeight: "800", letterSpacing: 1, textAlign: "center", marginTop: 14 },
-  actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 14, gap: 10 },
-  actionButton: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  passButton: { borderColor: colors.line, backgroundColor: colors.surfaceRaised },
-  likeButton: { borderColor: colors.terracotta, backgroundColor: colors.terracotta },
-  actionCaption: { width: 56, alignItems: "center" },
-  actionCaptionText: { color: colors.subtle, fontSize: 7, fontWeight: "800", letterSpacing: 0.7 },
-  actionSpacer: { width: 8 },
-  pressed: { transform: [{ scale: 0.94 }], opacity: 0.85 },
-  testFootnote: { color: colors.subtle, fontSize: 9, lineHeight: 14, textAlign: "center", marginTop: 14 },
+  chip: { backgroundColor: "rgba(255,246,238,0.14)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  chipText: { color: colors.cream, fontSize: 10, fontWeight: "700" },
+  actions: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 20, marginTop: 16 },
+  actionButton: { width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  passButton: { borderColor: "#644A4F", backgroundColor: colors.surfaceRaised },
+  likeButton: { borderColor: colors.terracotta, backgroundColor: colors.terracotta, width: 68, height: 68, borderRadius: 34, shadowColor: colors.terracotta, shadowOpacity: 0.24, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  pressed: { transform: [{ scale: 0.93 }], opacity: 0.86 },
+  testFootnote: { color: colors.subtle, fontSize: 9, textAlign: "center", marginTop: 10 },
   finished: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
-  finishedIcon: { width: 78, height: 78, borderRadius: 39, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", marginBottom: 26 },
-  finishedTitle: { color: colors.cream, fontSize: 27, fontWeight: "700", marginTop: 12 },
-  finishedBody: { color: colors.muted, fontSize: 14, lineHeight: 22, textAlign: "center", marginTop: 9 },
-  restartButton: { backgroundColor: colors.terracotta, borderRadius: radius.control, paddingHorizontal: 22, paddingVertical: 15, marginTop: 26 },
-  restartText: { color: "#1A100D", fontSize: 13, fontWeight: "800" },
-  testFootnoteEnd: { color: colors.subtle, fontSize: 9, textAlign: "center", marginTop: 24 },
+  finishedIcon: { width: 78, height: 78, borderRadius: 39, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", marginBottom: 22 },
+  finishedTitle: { color: colors.cream, fontSize: 28, fontWeight: "800", marginTop: 8, letterSpacing: -0.7 },
+  finishedBody: { color: colors.muted, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 9 },
+  restartButton: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: colors.terracotta, borderRadius: radius.control, paddingHorizontal: 20, paddingVertical: 14, marginTop: 24 },
+  restartText: { color: colors.ink, fontSize: 12, fontWeight: "800" },
 });
