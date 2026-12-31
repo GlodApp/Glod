@@ -66,4 +66,8 @@ export type AppStore = {
   profile: UserProfile | null;
   seenProfileIds: string[];
   matches: LocalMatch[];
+  /** Local prototype controls; server enforcement requires the future backend. */
+  blockedProfileIds?: string[];
+  reportedProfileIds?: string[];
+  discoveryPaused?: boolean;
 };
