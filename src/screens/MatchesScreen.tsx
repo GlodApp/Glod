@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  Alert,
   Image,
   Modal,
   Pressable,
@@ -16,6 +17,8 @@ type Props = {
   matches: LocalMatch[];
   userInterests: string[];
   onOpenChat: (matchId: string, starter?: string) => void;
+  onBlock: (profileId: string) => void;
+  onReport: (profileId: string) => void;
 };
 
 function getConversationStarters(name: string, interests: string[], shared: string[]) {
@@ -35,7 +38,7 @@ function getConversationStarters(name: string, interests: string[], shared: stri
   ];
 }
 
-export function MatchesScreen({ matches, userInterests, onOpenChat }: Props) {
+export function MatchesScreen({ matches, userInterests, onOpenChat, onBlock, onReport }: Props) {
   const [selected, setSelected] = useState<LocalMatch | null>(null);
   const [failedImages, setFailedImages] = useState<string[]>([]);
 
@@ -45,6 +48,31 @@ export function MatchesScreen({ matches, userInterests, onOpenChat }: Props) {
     const matchId = selected.id;
     setSelected(null);
     onOpenChat(matchId);
+  };
+
+  const reportSelected = () => {
+    if (!selected) return;
+    const target = selected;
+    Alert.alert("Rapporter profil?", "Dette registreres bare lokalt i testappen. Ingen modereringsteam mottar rapporten ennå.", [
+      { text: "Avbryt", style: "cancel" },
+      { text: "Rapporter", style: "destructive", onPress: () => {
+        onReport(target.id);
+        setSelected(null);
+        Alert.alert("Rapport registrert lokalt", "I den ferdige tjenesten skal rapporter sendes til moderering for vurdering.");
+      } },
+    ]);
+  };
+
+  const blockSelected = () => {
+    if (!selected) return;
+    const target = selected;
+    Alert.alert("Blokker profil?", "Du fjerner " + target.profile.name + " fra matcher og testoppdagelsen på denne enheten.", [
+      { text: "Avbryt", style: "cancel" },
+      { text: "Blokker", style: "destructive", onPress: () => {
+        onBlock(target.id);
+        setSelected(null);
+      } },
+    ]);
   };
 
   return (
@@ -243,6 +271,16 @@ export function MatchesScreen({ matches, userInterests, onOpenChat }: Props) {
                     <Text style={styles.primaryButtonText}>Start samtale</Text>
                     <Ionicons name="arrow-forward" size={17} color={colors.ink} />
                   </Pressable>
+                  <View style={styles.safetyActions}>
+                    <Pressable onPress={reportSelected} style={styles.safetyButton} accessibilityRole="button">
+                      <Ionicons name="flag-outline" size={14} color={colors.muted} />
+                      <Text style={styles.safetyButtonText}>Rapporter</Text>
+                    </Pressable>
+                    <Pressable onPress={blockSelected} style={styles.safetyButton} accessibilityRole="button">
+                      <Ionicons name="ban-outline" size={14} color={colors.pass} />
+                      <Text style={[styles.safetyButtonText, { color: colors.pass }]}>Blokker</Text>
+                    </Pressable>
+                  </View>
                   <Text style={styles.detailDemoNote}>Testprofil · Lokal samtale</Text>
                 </View>
               </ScrollView>
@@ -326,5 +364,8 @@ const styles = StyleSheet.create({
   promptAnswer: { color: colors.cream, fontSize: 11, lineHeight: 17, marginTop: 4 },
   primaryButton: { minHeight: 53, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 19 },
   primaryButtonText: { color: colors.ink, fontSize: 12, fontWeight: "900" },
+  safetyActions: { flexDirection: "row", justifyContent: "center", gap: 20, marginTop: 13 },
+  safetyButton: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 10 },
+  safetyButtonText: { color: colors.muted, fontSize: 9, fontWeight: "700" },
   detailDemoNote: { color: colors.subtle, fontSize: 8, textAlign: "center", marginTop: 10 },
 });
