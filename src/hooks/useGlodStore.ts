@@ -160,7 +160,13 @@ export function useGlodStore() {
   }, []);
 
   const resetDemo = useCallback(() => {
-    setData((current) => ({ ...current, seenProfileIds: [], matches: [] }));
+    setData((current) => ({
+      ...current,
+      seenProfileIds: [],
+      matches: [],
+      blockedProfileIds: [],
+      reportedProfileIds: [],
+    }));
   }, []);
 
   const resetEverything = useCallback(() => {
