@@ -43,25 +43,27 @@ const profilePrompts = [
   "Den beste måten å bli kjent med meg på",
 ];
 
-function formatBirthDateInput(value: string) {
-  const digits = Array.from(value)
+function getBirthDateDigits(value: string): string {
+  return Array.from(value)
     .filter((character) => character >= "0" && character <= "9")
     .join("")
     .slice(0, 8);
+}
+
+function formatBirthDateInput(value: string): string {
+  const digits = getBirthDateDigits(value);
   if (digits.length <= 2) return digits;
-  if (digits.length <= 4) return `${digits.slice(0, 2)}.${digits.slice(2)}`;
-  return `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+  if (digits.length <= 4) return digits.slice(0, 2) + "." + digits.slice(2);
+  return digits.slice(0, 2) + "." + digits.slice(2, 4) + "." + digits.slice(4);
 }
 
 function getAgeFromBirthDate(value: string): number | null {
-  const parts = value.split(".");
-  if (parts.length !== 3 || parts[0].length !== 2 || parts[1].length !== 2 || parts[2].length !== 4) {
-    return null;
-  }
+  const digits = getBirthDateDigits(value);
+  if (digits.length !== 8) return null;
 
-  const day = Number(parts[0]);
-  const month = Number(parts[1]);
-  const year = Number(parts[2]);
+  const day = Number(digits.slice(0, 2));
+  const month = Number(digits.slice(2, 4));
+  const year = Number(digits.slice(4));
   if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year) || year < 1900) {
     return null;
   }
@@ -86,7 +88,7 @@ function getAgeFromBirthDate(value: string): number | null {
 
 export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Props) {
   const [name, setName] = useState(initialProfile?.name ?? "");
-  const [birthDate, setBirthDate] = useState(initialProfile?.birthDate ?? "");
+  const [birthDate, setBirthDate] = useState(getBirthDateDigits(initialProfile?.birthDate ?? ""));
   const [gender, setGender] = useState<Gender | null>(initialProfile?.gender ?? null);
   const [lookingFor, setLookingFor] = useState<LookingFor[]>(initialProfile?.lookingFor ?? []);
   const [city, setCity] = useState(initialProfile?.city ?? "");
@@ -147,7 +149,8 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
     const cleanName = name.trim();
     const cleanCity = city.trim();
     const cleanBio = bio.trim();
-    const calculatedAge = getAgeFromBirthDate(birthDate);
+    const normalizedBirthDate = formatBirthDateInput(birthDate);
+    const calculatedAge = getAgeFromBirthDate(normalizedBirthDate);
 
     if (!photoUri?.trim() || photoFailed) {
       Alert.alert("Profilbilde mangler", "Velg et profilbilde som kan vises før du oppretter eller lagrer profilen.");
@@ -184,7 +187,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
 
     onSave({
       name: cleanName,
-      birthDate,
+      birthDate: normalizedBirthDate,
       age: calculatedAge,
       gender,
       lookingFor,
@@ -267,8 +270,10 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
               <Text style={styles.label}>FØDSELSDATO</Text>
               <TextInput
                 value={birthDate}
-                onChangeText={(value) => setBirthDate(formatBirthDateInput(value))}
-                placeholder="DD.MM.ÅÅÅÅ"
+                onChangeText={(value) => setBirthDate(getBirthDateDigits(value))}
+                onFocus={() => setBirthDate(getBirthDateDigits(birthDate))}
+                onBlur={() => setBirthDate(formatBirthDateInput(birthDate))}
+                placeholder="DDMMÅÅÅÅ"
                 placeholderTextColor={colors.subtle}
                 style={styles.input}
                 keyboardType="number-pad"
@@ -281,7 +286,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
               <TextInput value={city} onChangeText={setCity} placeholder="By eller sted" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} returnKeyType="next" />
             </View>
           </View>
-          <Text style={styles.helper}>{calculatedAgePreview !== null ? `Beregnet alder: ${calculatedAgePreview} år` : birthDate.length === 10 ? "Kontroller fødselsdatoen." : "Alderen beregnes automatisk fra fødselsdatoen."}</Text>
+          <Text style={styles.helper}>{calculatedAgePreview !== null ? `Beregnet alder: ${calculatedAgePreview} år` : birthDate.length === 8 ? "Kontroller fødselsdatoen." : "Skriv fødselsdatoen med åtte siffer. Den formateres automatisk."}</Text>
         </View>
 
         <View style={styles.section}>
