@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { colors, radius, spacing, typography } from "../theme/tokens";
-import { UserProfile } from "../types";
+import type { UserProfile } from "../types";
 
 type Props = {
   initialProfile?: UserProfile | null;
