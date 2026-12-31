@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, radius, spacing, typography } from "../theme/tokens";
+import { colors, radius, typography } from "../theme/tokens";
 import type { DemoProfile } from "../types";
 
 type Props = {
