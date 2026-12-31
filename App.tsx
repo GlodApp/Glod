@@ -60,7 +60,8 @@ function AppContent() {
     setActiveTab(tab);
   };
 
-  const openChat = (matchId: string) => {
+  const openChat = (matchId: string, starter?: string) => {
+    if (starter) store.sendMessage(matchId, starter);
     setSelectedMatchId(matchId);
     setActiveTab("Chat");
   };
@@ -133,7 +134,7 @@ function AppContent() {
             />
           </View>
           {activeTab === "Matcher" ? (
-            <MatchesScreen matches={store.data.matches} onOpenChat={openChat} />
+            <MatchesScreen matches={store.data.matches} userInterests={store.data.profile.interests} onOpenChat={openChat} />
           ) : null}
           {activeTab === "Chat" ? (
             <ChatScreen
