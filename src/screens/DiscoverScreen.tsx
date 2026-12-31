@@ -141,6 +141,15 @@ export function DiscoverScreen({
   }, [distances, filters, unseenProfiles, userCoordinates, userInterests]);
 
   const profile = filteredProfiles[0] ?? null;
+  const dailyPickId = useMemo(() => {
+    if (profiles.length === 0) return null;
+    const sharedCount = (item: DemoProfile) => item.interests.filter((interest) => userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO"))).length;
+    const bestCount = Math.max(...profiles.map(sharedCount));
+    const candidates = profiles.filter((item) => sharedCount(item) === bestCount);
+    const now = new Date();
+    const dayOfYear = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000);
+    return candidates[dayOfYear % candidates.length]?.id ?? null;
+  }, [profiles, userInterests]);
   const activeFilterCount =
     (filters.minAge !== 18 || filters.maxAge !== 99 ? 1 : 0) +
     (filters.maxDistanceKm < 250 ? 1 : 0) +
@@ -409,8 +418,8 @@ export function DiscoverScreen({
             <View style={styles.demoDot} />
             <Text style={styles.demoLabel}>DEMO</Text>
           </View>
-          {profile.interests.some((interest) => userInterests.some((mine) => mine.toLocaleLowerCase("nb-NO") === interest.toLocaleLowerCase("nb-NO"))) ? (
-            <View style={styles.sharedBadge}><Ionicons name="sparkles" size={10} color={colors.ink} /><Text style={styles.sharedBadgeText}>FELLES INTERESSER</Text></View>
+          {profile.id === dailyPickId ? (
+            <View style={styles.sharedBadge}><Ionicons name="sunny" size={10} color={colors.ink} /><Text style={styles.sharedBadgeText}>DAGENS GLØD</Text></View>
           ) : null}
           <View style={styles.cardTopRight}>
             {distanceLabel ? (
