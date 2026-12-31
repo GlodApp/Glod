@@ -26,10 +26,23 @@ function AppContent() {
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [matchNotice, setMatchNotice] = useState<string | null>(null);
 
-  const nextProfile = useMemo(
-    () => demoProfiles.find((profile) => !store.data.seenProfileIds.includes(profile.id)) ?? null,
-    [store.data.seenProfileIds],
+  const eligibleProfiles = useMemo(() => {
+    const preferences = store.data.profile?.lookingFor;
+    // Older local profiles may not have preferences yet. Keep the demo usable
+    // until the owner updates their profile, then apply the explicit filter.
+    if (!preferences?.length) return demoProfiles;
+    return demoProfiles.filter((profile) =>
+      preferences.includes(profile.gender === "man" ? "men" : "women"),
+    );
+  }, [store.data.profile?.lookingFor]);
+
+  const unseenProfiles = useMemo(
+    () => eligibleProfiles.filter(
+      (profile) => !store.data.seenProfileIds.includes(profile.id),
+    ),
+    [eligibleProfiles, store.data.seenProfileIds],
   );
+  const nextProfile = unseenProfiles[0] ?? null;
 
   if (!store.isReady) {
     return (
@@ -44,7 +57,12 @@ function AppContent() {
 
   const handleLike = (profile: DemoProfile) => {
     store.likeProfile(profile);
-    setMatchNotice(`Demo-match med ${profile.name}! Du finner samtalen under Matcher.`);
+    setMatchNotice(`Du likte ${profile.name}. I testversjonen opprettes en simulert match.`);
+  };
+
+  const handlePass = (profile: DemoProfile) => {
+    store.passProfile(profile.id);
+    setMatchNotice(null);
   };
 
   const handleTabChange = (tab: Tab) => {
@@ -94,9 +112,9 @@ function AppContent() {
             <DiscoverScreen
               key={nextProfile?.id ?? "discover-finished"}
               profile={nextProfile}
-              remaining={demoProfiles.length - store.data.seenProfileIds.length}
+              remaining={unseenProfiles.length}
               notice={matchNotice}
-              onPass={(profile) => store.passProfile(profile.id)}
+              onPass={handlePass}
               onLike={handleLike}
               onRestart={() => {
                 store.restartDiscovery();
