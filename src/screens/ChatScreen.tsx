@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { colors, radius, spacing, typography } from "../theme/tokens";
-import { LocalMatch } from "../types";
+import type { LocalMatch } from "../types";
 
 type Props = {
   matches: LocalMatch[];
