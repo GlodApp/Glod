@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { colors, radius, typography } from "../theme/tokens";
+import { ProfileAvatar } from "../components/ProfileAvatar";
 import type { LocalMatch } from "../types";
 
 type Props = {
@@ -54,7 +54,7 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
         <View style={styles.list}>
           {matches.map((match) => (
             <Pressable key={match.id} onPress={() => onSelectMatch(match.id)} style={({ pressed }) => [styles.chatRow, pressed && styles.pressed]} accessibilityRole="button">
-              <Image source={{ uri: match.profile.imageUrl }} style={styles.avatar} />
+              <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={56} />
               <View style={styles.chatText}>
                 <Text style={styles.name}>{match.profile.name}</Text>
                 <Text style={styles.preview} numberOfLines={1}>{match.messages[match.messages.length - 1]?.text ?? "Start samtalen"}</Text>
@@ -96,7 +96,7 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
         <Pressable onPress={onBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Tilbake til samtalelisten">
           <Text style={styles.backArrow}>‹</Text>
         </Pressable>
-        <Image source={{ uri: match.profile.imageUrl }} style={styles.smallAvatar} />
+        <ProfileAvatar uri={match.profile.imageUrl} name={match.profile.name} size={42} />
         <View style={styles.conversationPerson}>
           <Text style={styles.conversationName}>{match.profile.name}</Text>
           <Text style={styles.onlineLabel}>DEMOPROFIL</Text>
@@ -144,7 +144,6 @@ const styles = StyleSheet.create({
   emptyBody: { color: colors.muted, fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 8 },
   list: { marginTop: 22, gap: 9 },
   chatRow: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: radius.control, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 13 },
-  avatar: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.surfaceRaised },
   chatText: { flex: 1 },
   name: { color: colors.cream, fontSize: 14, fontWeight: "700" },
   preview: { color: colors.muted, fontSize: 11, marginTop: 5 },
@@ -154,7 +153,6 @@ const styles = StyleSheet.create({
   conversationHeader: { height: 64, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: 10 },
   backButton: { width: 30, alignItems: "flex-start", justifyContent: "center" },
   backArrow: { color: colors.terracotta, fontSize: 34, lineHeight: 36 },
-  smallAvatar: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.surfaceRaised },
   conversationPerson: { flex: 1 },
   conversationName: { color: colors.cream, fontSize: 14, fontWeight: "700" },
   onlineLabel: { color: colors.terracotta, fontSize: 8, fontWeight: "700", letterSpacing: 1.2, marginTop: 4 },
