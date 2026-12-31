@@ -20,6 +20,7 @@ type Props = {
   selectedMatchId: string | null;
   onSelectMatch: (matchId: string | null) => void;
   onSend: (matchId: string, text: string) => void;
+  onReact: (matchId: string, messageId: string, reaction: string) => void;
 };
 
 function getLastActivity(match: LocalMatch): number {
@@ -34,7 +35,7 @@ function formatActivity(timestamp: number): string {
   return new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short" }).format(timestamp);
 }
 
-export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: Props) {
+export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend, onReact }: Props) {
   const [search, setSearch] = useState("");
   const selected = matches.find((match) => match.id === selectedMatchId) ?? null;
 
@@ -61,6 +62,7 @@ export function ChatScreen({ matches, selectedMatchId, onSelectMatch, onSend }: 
         match={selected}
         onBack={() => onSelectMatch(null)}
         onSend={(text) => onSend(selected.id, text)}
+        onReact={(messageId, reaction) => onReact(selected.id, messageId, reaction)}
       />
     );
   }
@@ -150,9 +152,10 @@ type ConversationProps = {
   match: LocalMatch;
   onBack: () => void;
   onSend: (text: string) => void;
+  onReact: (messageId: string, reaction: string) => void;
 };
 
-function Conversation({ match, onBack, onSend }: ConversationProps) {
+function Conversation({ match, onBack, onSend, onReact }: ConversationProps) {
   const [message, setMessage] = useState("");
   const scrollRef = useRef<ScrollViewInstance | null>(null);
 
@@ -207,19 +210,20 @@ function Conversation({ match, onBack, onSend }: ConversationProps) {
           <Text style={styles.dateLabel}>MATCHET MED {match.profile.name.toLocaleUpperCase("nb-NO")}</Text>
           <View style={styles.dateLine} />
         </View>
-        {match.messages.map((item) => (
-          <View
-            key={item.id}
-            style={[styles.bubble, item.sender === "me" ? styles.myBubble : styles.theirBubble]}
-          >
-            <Text style={[styles.bubbleText, item.sender === "me" && styles.myBubbleText]}>
-              {item.text}
-            </Text>
-            <Text style={[styles.messageTime, item.sender === "me" && styles.myMessageTime]}>
-              {new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit" }).format(item.createdAt)}
-            </Text>
-          </View>
-        ))}
+        {match.messages.map((item) => {
+          const liked = item.reactions?.includes("❤️") ?? false;
+          return (
+            <View key={item.id} style={[styles.messageGroup, item.sender === "me" ? styles.myMessageGroup : styles.theirMessageGroup]}>
+              <View style={[styles.bubble, item.sender === "me" ? styles.myBubble : styles.theirBubble]}>
+                <Text style={[styles.bubbleText, item.sender === "me" && styles.myBubbleText]}>{item.text}</Text>
+                <Text style={[styles.messageTime, item.sender === "me" && styles.myMessageTime]}>{new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit" }).format(item.createdAt)}</Text>
+              </View>
+              <Pressable onPress={() => onReact(item.id, "❤️")} style={[styles.reactionButton, liked && styles.reactionButtonActive]} accessibilityRole="button" accessibilityLabel={liked ? "Fjern hjertereaksjon" : "Reager med hjerte"}>
+                <Text style={styles.reactionText}>{liked ? "❤️ 1" : "♡"}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
       </ScrollView>
 
       <View style={styles.composer}>
@@ -292,6 +296,12 @@ const styles = StyleSheet.create({
   matchDivider: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 7 },
   dateLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   dateLabel: { color: colors.subtle, fontSize: 7, fontWeight: "900", letterSpacing: 0.7 },
+  messageGroup: { maxWidth: "84%", gap: 3 },
+  myMessageGroup: { alignSelf: "flex-end", alignItems: "flex-end" },
+  theirMessageGroup: { alignSelf: "flex-start", alignItems: "flex-start" },
+  reactionButton: { minWidth: 27, minHeight: 22, paddingHorizontal: 7, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" },
+  reactionButtonActive: { backgroundColor: colors.terracottaSoft, borderColor: colors.terracotta },
+  reactionText: { color: colors.cream, fontSize: 10, fontWeight: "700" },
   bubble: { maxWidth: "84%", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 7, borderRadius: 18 },
   myBubble: { backgroundColor: colors.terracotta, alignSelf: "flex-end", borderBottomRightRadius: 6 },
   theirBubble: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.line, alignSelf: "flex-start", borderBottomLeftRadius: 6 },
