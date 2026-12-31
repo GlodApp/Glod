@@ -57,7 +57,7 @@ function AppContent() {
 
   const handleLike = (profile: DemoProfile) => {
     store.likeProfile(profile);
-    setMatchNotice(`Du likte ${profile.name}. I testversjonen opprettes en simulert match.`);
+    setMatchNotice(`Match med ${profile.name} · DEMO`);
   };
 
   const handlePass = (profile: DemoProfile) => {
