@@ -87,6 +87,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
   const [promptAnswer, setPromptAnswer] = useState(initialProfile?.promptAnswer ?? "");
   const [photoUri, setPhotoUri] = useState(initialProfile?.photoUri);
   const [isPicking, setIsPicking] = useState(false);
+  const calculatedAgePreview = getAgeFromBirthDate(birthDate);
 
   const togglePreference = (value: LookingFor) => {
     setLookingFor((current) =>
@@ -232,7 +233,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
               <TextInput value={city} onChangeText={setCity} placeholder="By eller sted" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} returnKeyType="next" />
             </View>
           </View>
-          <Text style={styles.helper}>Alderen din beregnes automatisk fra fødselsdatoen.</Text>
+          <Text style={styles.helper}>{calculatedAgePreview !== null ? `Beregnet alder: ${calculatedAgePreview} år` : birthDate.length === 10 ? "Kontroller fødselsdatoen." : "Alderen beregnes automatisk fra fødselsdatoen."}</Text>
         </View>
 
         <View style={styles.section}>
