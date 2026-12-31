@@ -11,9 +11,10 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { colors, radius } from "../theme/tokens";
-import type { UserProfile } from "../types";
+import { colors, radius, spacing } from "../theme/tokens";
+import type { Gender, LookingFor, UserProfile } from "../types";
 
 type Props = {
   initialProfile?: UserProfile | null;
@@ -22,19 +23,41 @@ type Props = {
   onCancel?: () => void;
 };
 
+const genderOptions: { value: Gender; label: string }[] = [
+  { value: "woman", label: "Kvinne" },
+  { value: "man", label: "Mann" },
+  { value: "nonBinary", label: "Ikke-binær" },
+  { value: "preferNotToSay", label: "Vil ikke oppgi" },
+];
+
+const preferenceOptions: { value: LookingFor; label: string }[] = [
+  { value: "women", label: "Kvinner" },
+  { value: "men", label: "Menn" },
+];
+
 function formatBirthDateInput(value: string) {
-  const digits = value.replace(/\\D/g, "").slice(0, 8);
+  const digits = Array.from(value)
+    .filter((character) => character >= "0" && character <= "9")
+    .join("")
+    .slice(0, 8);
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}.${digits.slice(2)}`;
   return `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
 }
 
 function getAgeFromBirthDate(value: string): number | null {
-  const match = /^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/.exec(value);
-  if (!match) return null;
-  const day = Number(match[1]);
-  const month = Number(match[2]);
-  const year = Number(match[3]);
+  const parts = value.split(".");
+  if (parts.length !== 3 || parts[0].length !== 2 || parts[1].length !== 2 || parts[2].length !== 4) {
+    return null;
+  }
+
+  const day = Number(parts[0]);
+  const month = Number(parts[1]);
+  const year = Number(parts[2]);
+  if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year) || year < 1900) {
+    return null;
+  }
+
   const birthDate = new Date(year, month - 1, day);
   if (
     birthDate.getFullYear() !== year ||
@@ -44,23 +67,38 @@ function getAgeFromBirthDate(value: string): number | null {
 
   const today = new Date();
   if (birthDate > today) return null;
+
   let age = today.getFullYear() - year;
-  const hasHadBirthdayThisYear =
+  const birthdayHasPassed =
     today.getMonth() > month - 1 ||
     (today.getMonth() === month - 1 && today.getDate() >= day);
-  if (!hasHadBirthdayThisYear) age -= 1;
+  if (!birthdayHasPassed) age -= 1;
   return age;
+}
+
+function genderLabel(value?: Gender) {
+  return genderOptions.find((option) => option.value === value)?.label ?? "";
 }
 
 export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Props) {
   const [name, setName] = useState(initialProfile?.name ?? "");
   const [birthDate, setBirthDate] = useState(initialProfile?.birthDate ?? "");
+  const [gender, setGender] = useState<Gender | null>(initialProfile?.gender ?? null);
+  const [lookingFor, setLookingFor] = useState<LookingFor[]>(initialProfile?.lookingFor ?? []);
   const [city, setCity] = useState(initialProfile?.city ?? "");
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
   const [interests, setInterests] = useState(initialProfile?.interests.join(", ") ?? "");
   const [promptAnswer, setPromptAnswer] = useState(initialProfile?.promptAnswer ?? "");
   const [photoUri, setPhotoUri] = useState(initialProfile?.photoUri);
   const [isPicking, setIsPicking] = useState(false);
+
+  const togglePreference = (value: LookingFor) => {
+    setLookingFor((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value],
+    );
+  };
 
   const choosePhoto = async () => {
     try {
@@ -96,7 +134,7 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
     const calculatedAge = getAgeFromBirthDate(birthDate);
 
     if (cleanName.length < 2) {
-      Alert.alert("Legg inn navnet ditt", "Navnet må inneholde minst to tegn.");
+      Alert.alert("Legg inn fornavnet ditt", "Navnet må inneholde minst to tegn.");
       return;
     }
     if (calculatedAge === null) {
@@ -107,8 +145,16 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
       Alert.alert("Aldersgrense", "GLØD-testen er satt opp for aldersgruppen 20–45 år.");
       return;
     }
+    if (!gender) {
+      Alert.alert("Velg kjønn", "Velg det alternativet som beskriver deg best.");
+      return;
+    }
+    if (lookingFor.length === 0) {
+      Alert.alert("Hvem ser du etter?", "Velg menn, kvinner eller begge deler.");
+      return;
+    }
     if (cleanCity.length < 2) {
-      Alert.alert("Hvor holder du til?", "Skriv inn et sted eller en by.");
+      Alert.alert("Hvor bor du?", "Skriv inn byen eller stedet du bor.");
       return;
     }
     if (cleanBio.length < 20) {
@@ -120,6 +166,8 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
       name: cleanName,
       birthDate,
       age: calculatedAge,
+      gender,
+      lookingFor,
       city: cleanCity,
       bio: cleanBio,
       interests: interests.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 8),
@@ -138,21 +186,24 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.eyebrow}>{mode === "create" ? "VELKOMMEN TIL GLØD" : "DIN PROFIL"}</Text>
-        <Text style={styles.title}>{mode === "create" ? "La oss bli litt kjent." : "Fortell litt mer om deg."}</Text>
-        <Text style={styles.intro}>
-          {mode === "create"
-            ? "Start med det viktigste. Du kan endre alt senere."
-            : "Dette lagres bare lokalt på denne testtelefonen."}
-        </Text>
+        <View style={styles.introBlock}>
+          <Text style={styles.eyebrow}>{mode === "create" ? "VELKOMMEN TIL GLØD" : "DIN PROFIL"}</Text>
+          <Text style={styles.title}>{mode === "create" ? "La oss bli litt kjent." : "Fortell litt mer om deg."}</Text>
+          <Text style={styles.intro}>
+            {mode === "create"
+              ? "En god profil begynner med noen få ting om deg."
+              : "Oppdater opplysningene dine. Du kan endre dem senere."}
+          </Text>
+        </View>
 
         <Pressable onPress={choosePhoto} disabled={isPicking} style={styles.photoPicker} accessibilityRole="button">
           {photoUri ? (
             <Image source={{ uri: photoUri }} style={styles.photo} />
           ) : (
             <View style={styles.photoPlaceholder}>
-              <Text style={styles.photoPlus}>＋</Text>
+              <Ionicons name="camera-outline" size={28} color={colors.terracotta} />
               <Text style={styles.photoText}>Legg til et profilbilde</Text>
+              <Text style={styles.photoHint}>Du kan også gjøre dette senere</Text>
             </View>
           )}
           <View style={styles.photoBadge}>
@@ -160,48 +211,101 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
           </View>
         </Pressable>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>FORNAVN</Text>
-          <TextInput value={name} onChangeText={setName} placeholder="Skriv fornavnet ditt" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={40} returnKeyType="next" />
-        </View>
-        <View style={styles.row}>
-          <View style={[styles.field, styles.birthDateField]}>
-            <Text style={styles.label}>FØDSELSDATO</Text>
-            <TextInput
-              value={birthDate}
-              onChangeText={(value) => setBirthDate(formatBirthDateInput(value))}
-              placeholder="DD.MM.ÅÅÅÅ"
-              placeholderTextColor={colors.subtle}
-              style={styles.input}
-              keyboardType="number-pad"
-              maxLength={10}
-              returnKeyType="next"
-            />
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>GRUNNLEGGENDE</Text>
+          <View style={styles.field}>
+            <Text style={styles.label}>FORNAVN</Text>
+            <TextInput value={name} onChangeText={setName} placeholder="Fornavn" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={40} returnKeyType="next" />
           </View>
-          <View style={[styles.field, styles.cityField]}>
-            <Text style={styles.label}>STED</Text>
-            <TextInput value={city} onChangeText={setCity} placeholder="Skriv inn bosted" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} returnKeyType="next" />
+          <View style={styles.row}>
+            <View style={[styles.field, styles.birthDateField]}>
+              <Text style={styles.label}>FØDSELSDATO</Text>
+              <TextInput
+                value={birthDate}
+                onChangeText={(value) => setBirthDate(formatBirthDateInput(value))}
+                placeholder="DD.MM.ÅÅÅÅ"
+                placeholderTextColor={colors.subtle}
+                style={styles.input}
+                keyboardType="number-pad"
+                maxLength={10}
+                returnKeyType="next"
+              />
+            </View>
+            <View style={[styles.field, styles.cityField]}>
+              <Text style={styles.label}>BOR I</Text>
+              <TextInput value={city} onChangeText={setCity} placeholder="By eller sted" placeholderTextColor={colors.subtle} style={styles.input} autoCapitalize="words" maxLength={50} returnKeyType="next" />
+            </View>
           </View>
+          <Text style={styles.helper}>Alderen din beregnes automatisk fra fødselsdatoen.</Text>
         </View>
-        <View style={styles.field}>
-          <Text style={styles.label}>LITT OM DEG</Text>
-          <TextInput value={bio} onChangeText={setBio} placeholder="Hva liker du, hva får deg til å le, og hva er du nysgjerrig på?" placeholderTextColor={colors.subtle} style={[styles.input, styles.multiline]} multiline textAlignVertical="top" maxLength={300} />
-          <Text style={styles.counter}>{bio.length}/300</Text>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>OM DEG OG PREFERANSENE DINE</Text>
+          <Text style={styles.label}>JEG IDENTIFISERER MEG SOM</Text>
+          <View style={styles.optionsWrap}>
+            {genderOptions.map((option) => {
+              const selected = gender === option.value;
+              return (
+                <Pressable
+                  key={option.value}
+                  onPress={() => setGender(option.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  style={[styles.option, selected && styles.optionSelected]}
+                >
+                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{option.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={[styles.label, styles.preferenceLabel]}>JEG ØNSKER Å BLI KJENT MED</Text>
+          <View style={styles.optionsWrap}>
+            {preferenceOptions.map((option) => {
+              const selected = lookingFor.includes(option.value);
+              return (
+                <Pressable
+                  key={option.value}
+                  onPress={() => togglePreference(option.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  style={[styles.option, selected && styles.optionSelected]}
+                >
+                  <Ionicons
+                    name={selected ? "checkmark-circle" : "ellipse-outline"}
+                    size={16}
+                    color={selected ? "#1A100D" : colors.muted}
+                  />
+                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{option.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={styles.helper}>Velg én eller begge. GLØD viser bare profiler som passer med valget ditt.</Text>
         </View>
-        <View style={styles.field}>
-          <Text style={styles.label}>INTERESSER</Text>
-          <TextInput value={interests} onChangeText={setInterests} placeholder="Legg til interessene dine" placeholderTextColor={colors.subtle} style={styles.input} maxLength={120} />
-          <Text style={styles.hint}>Skill interessene med komma.</Text>
-        </View>
-        <View style={styles.field}>
-          <Text style={styles.label}>ET SPØRSMÅL Å SVARE PÅ</Text>
-          <Text style={styles.question}>Hva er en helt vanlig ting som gjør dagen din litt bedre?</Text>
-          <TextInput value={promptAnswer} onChangeText={setPromptAnswer} placeholder="Skriv svaret ditt…" placeholderTextColor={colors.subtle} style={[styles.input, styles.answer]} multiline maxLength={180} />
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>GI PROFILEN PERSONLIGHET</Text>
+          <View style={styles.field}>
+            <Text style={styles.label}>LITT OM DEG</Text>
+            <TextInput value={bio} onChangeText={setBio} placeholder="Hva liker du, hva får deg til å le, og hva er du nysgjerrig på?" placeholderTextColor={colors.subtle} style={[styles.input, styles.multiline]} multiline textAlignVertical="top" maxLength={300} />
+            <Text style={styles.counter}>{bio.length}/300</Text>
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>INTERESSER</Text>
+            <TextInput value={interests} onChangeText={setInterests} placeholder="Legg til interessene dine" placeholderTextColor={colors.subtle} style={styles.input} maxLength={120} />
+            <Text style={styles.helper}>Skill interessene med komma.</Text>
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>ET SPØRSMÅL Å SVARE PÅ</Text>
+            <Text style={styles.question}>Hva er en helt vanlig ting som gjør dagen din litt bedre?</Text>
+            <TextInput value={promptAnswer} onChangeText={setPromptAnswer} placeholder="Skriv svaret ditt…" placeholderTextColor={colors.subtle} style={[styles.input, styles.answer]} multiline maxLength={180} />
+          </View>
         </View>
 
         <Pressable onPress={submit} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]} accessibilityRole="button">
           <Text style={styles.primaryButtonText}>{mode === "create" ? "Opprett testprofil" : "Lagre endringer"}</Text>
-          <Text style={styles.buttonArrow}>→</Text>
+          <Ionicons name="arrow-forward" size={18} color="#1A100D" />
         </Pressable>
         {onCancel ? (
           <Pressable onPress={onCancel} style={styles.cancelButton} accessibilityRole="button">
@@ -216,32 +320,40 @@ export function ProfileFormScreen({ initialProfile, mode, onSave, onCancel }: Pr
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 24, paddingTop: 34, paddingBottom: 42 },
-  eyebrow: { color: colors.terracotta, fontSize: 10, fontWeight: "700", letterSpacing: 2 },
-  title: { color: colors.cream, fontSize: 31, lineHeight: 38, letterSpacing: -1, fontWeight: "600", marginTop: 12 },
-  intro: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 9, marginBottom: 24 },
-  photoPicker: { height: 154, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, marginBottom: 24 },
+  content: { paddingHorizontal: 22, paddingTop: 28, paddingBottom: 44 },
+  introBlock: { marginBottom: 22 },
+  eyebrow: { color: colors.terracotta, fontSize: 10, fontWeight: "800", letterSpacing: 2 },
+  title: { color: colors.cream, fontSize: 32, lineHeight: 39, letterSpacing: -1.2, fontWeight: "700", marginTop: 12 },
+  intro: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 9 },
+  photoPicker: { height: 170, borderRadius: radius.card, overflow: "hidden", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, marginBottom: 26 },
   photo: { width: "100%", height: "100%" },
-  photoPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
-  photoPlus: { color: colors.terracotta, fontSize: 30, lineHeight: 36 },
-  photoText: { color: colors.muted, fontSize: 12, marginTop: 4 },
-  photoBadge: { position: "absolute", right: 10, bottom: 10, backgroundColor: "#11100FDD", paddingHorizontal: 9, paddingVertical: 6, borderRadius: 20 },
-  photoBadgeText: { color: colors.cream, fontSize: 8, fontWeight: "700", letterSpacing: 1 },
+  photoPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center", gap: 7 },
+  photoText: { color: colors.cream, fontSize: 13, fontWeight: "600" },
+  photoHint: { color: colors.subtle, fontSize: 10 },
+  photoBadge: { position: "absolute", right: 11, bottom: 11, backgroundColor: "#11100FDD", paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 },
+  photoBadgeText: { color: colors.cream, fontSize: 8, fontWeight: "800", letterSpacing: 1.1 },
+  section: { borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 19, marginBottom: 22 },
+  sectionTitle: { color: colors.terracotta, fontSize: 9, fontWeight: "800", letterSpacing: 1.6, marginBottom: 17 },
   field: { marginBottom: 17 },
   row: { flexDirection: "row", gap: 12 },
   birthDateField: { flex: 1.1 },
   cityField: { flex: 1 },
-  label: { color: colors.terracotta, fontSize: 9, fontWeight: "700", letterSpacing: 1.5, marginBottom: 8 },
-  input: { minHeight: 50, borderRadius: radius.control, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.cream, paddingHorizontal: 15, paddingVertical: 12, fontSize: 14 },
+  label: { color: colors.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.25, marginBottom: 8 },
+  input: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, color: colors.cream, paddingHorizontal: 15, paddingVertical: 13, fontSize: 14 },
+  helper: { color: colors.subtle, fontSize: 10, lineHeight: 15, marginTop: -7, marginBottom: 7 },
+  optionsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 },
+  option: { minHeight: 39, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 6 },
+  optionSelected: { backgroundColor: colors.terracotta, borderColor: colors.terracotta },
+  optionText: { color: colors.muted, fontSize: 11, fontWeight: "600" },
+  optionTextSelected: { color: "#1A100D", fontWeight: "800" },
+  preferenceLabel: { marginTop: 5 },
   multiline: { minHeight: 112, paddingTop: 14, lineHeight: 21 },
   counter: { color: colors.subtle, fontSize: 10, textAlign: "right", marginTop: 5 },
-  hint: { color: colors.subtle, fontSize: 10, marginTop: 6 },
-  question: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 9 },
-  answer: { minHeight: 72, textAlignVertical: "top", lineHeight: 20 },
-  primaryButton: { minHeight: 56, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 4 },
+  question: { color: colors.cream, fontSize: 13, lineHeight: 19, marginBottom: 9 },
+  answer: { minHeight: 76, textAlignVertical: "top", lineHeight: 20 },
+  primaryButton: { minHeight: 56, borderRadius: radius.control, backgroundColor: colors.terracotta, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 2 },
   pressed: { opacity: 0.82 },
   primaryButtonText: { color: "#1A100D", fontWeight: "800", fontSize: 14 },
-  buttonArrow: { color: "#1A100D", fontSize: 18, fontWeight: "700" },
   cancelButton: { alignItems: "center", paddingVertical: 16 },
   cancelText: { color: colors.muted, fontSize: 13 },
   privacyNote: { color: colors.subtle, fontSize: 9, lineHeight: 14, textAlign: "center", marginTop: 16, letterSpacing: 0.3 },
